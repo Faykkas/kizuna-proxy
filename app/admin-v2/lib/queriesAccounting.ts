@@ -2,7 +2,7 @@ import "server-only";
 import type { LedgerEntry } from "./mayuko";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchAll, type EntityRow } from "./queries";
-import type { Expense, Purchase, ReceiptLink } from "./accounting";
+import type { Expense, Purchase, ReceiptLink, ShippingOrder } from "./accounting";
 
 // Lectures pour la comptabilité (lecture seule : uniquement .select()).
 
@@ -58,4 +58,21 @@ export async function loadPurchasesSafe(sb: SupabaseClient): Promise<{ available
     throw new Error(error.message);
   }
   return { available: true, rows: (data ?? []) as Purchase[] };
+}
+
+/** Commandes pour la marge sur les colis. `available: false` tant que le SQL 20261128120000 (coût réel d'envoi) n'est pas appliqué. */
+export async function loadShippingOrdersSafe(sb: SupabaseClient): Promise<{ available: boolean; rows: ShippingOrder[] }> {
+  try {
+    const rows = await fetchAll<ShippingOrder>((from, to) =>
+      sb
+        .from("orders")
+        .select("id,client_name,status,purchase_date,shipping_cost_jpy,shipping_paid,shipping_real_cost_jpy")
+        .order("id")
+        .range(from, to),
+    );
+    return { available: true, rows };
+  } catch (e) {
+    if (/shipping_real_cost_jpy/.test((e as Error).message)) return { available: false, rows: [] };
+    throw e;
+  }
 }

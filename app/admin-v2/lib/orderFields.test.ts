@@ -43,3 +43,15 @@ test("conflit : détecte un champ changé en base depuis le chargement", () => {
   assert.deepEqual(findConflicts({ item_price_jpy: 100 }, { item_price_jpy: 100 }), []);
   assert.deepEqual(findConflicts({ notes: null }, { notes: "" }), []);
 });
+
+test("coût réel d'envoi : vide = non renseigné, 0 accepté, négatif refusé", () => {
+  const empty = validateOrderChanges({ shipping_real_cost_jpy: "" });
+  assert.ok(empty.ok && empty.clean.shipping_real_cost_jpy === null);
+  const zero = validateOrderChanges({ shipping_real_cost_jpy: "0" });
+  assert.ok(zero.ok && zero.clean.shipping_real_cost_jpy === 0);
+  const val = validateOrderChanges({ shipping_real_cost_jpy: " 4410 " });
+  assert.ok(val.ok && val.clean.shipping_real_cost_jpy === 4410);
+  assert.equal(validateOrderChanges({ shipping_real_cost_jpy: "-5" }).ok, false);
+  assert.equal(validateOrderChanges({ shipping_real_cost_jpy: "12.5" }).ok, false);
+  assert.equal(validateOrderChanges({ shipping_real_cost_jpy: "999999999" }).ok, false);
+});

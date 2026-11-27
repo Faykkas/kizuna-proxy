@@ -20,7 +20,8 @@ export const ORDER_STATUSES = [
   "Cancelled",
 ];
 
-type Kind = "text" | "longtext" | "email" | "int" | "bool" | "date" | "status" | "uuid";
+// « optint » : montant facultatif, vide = non renseigné (NULL), jamais négatif.
+type Kind = "text" | "longtext" | "email" | "int" | "optint" | "bool" | "date" | "status" | "uuid";
 
 const FIELDS: Record<string, { kind: Kind; max?: number }> = {
   client_name: { kind: "text", max: 160 },
@@ -33,6 +34,7 @@ const FIELDS: Record<string, { kind: Kind; max?: number }> = {
   item_price_jpy: { kind: "int" },
   service_fee_jpy: { kind: "int" },
   shipping_cost_jpy: { kind: "int" },
+  shipping_real_cost_jpy: { kind: "optint" }, // coût réel d'envoi payé au transporteur (SQL 20261128120000)
   shipping_paid: { kind: "bool" },
   payment_method: { kind: "text", max: 120 },
   payment_received: { kind: "bool" },
@@ -66,6 +68,15 @@ export function validateOrderChanges(input: Record<string, unknown>): { ok: true
     if (!def) return { ok: false, error: `Champ non modifiable : ${key}` };
 
     switch (def.kind) {
+      case "optint": {
+        const s = String(raw ?? "").trim();
+        if (s === "") { clean[key] = null; break; }
+        if (!/^\d+$/.test(s)) return { ok: false, error: `${key} : entier de yens positif uniquement.` };
+        const n = Number(s);
+        if (n > MAX_YEN) return { ok: false, error: `${key} : montant trop grand.` };
+        clean[key] = n;
+        break;
+      }
       case "int": {
         const s = String(raw ?? "").trim();
         if (s === "") { clean[key] = 0; break; }

@@ -138,6 +138,8 @@ export type OrderFull = OrderRow & {
   event_result: string | null;
   notes: string | null;
   admin_notes: string | null;
+  /** Coût réel d'envoi (SQL 20261128120000) ; absent avant la migration. */
+  shipping_real_cost_jpy?: number | null;
   created_at: string | null;
   updated_at: string | null;
 };

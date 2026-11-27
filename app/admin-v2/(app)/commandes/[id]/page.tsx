@@ -8,6 +8,7 @@ import { getOrder, loadClientPayments } from "../../../lib/queries";
 import { assignLinksToOrders, shippingAmount, shippingKind } from "../../../lib/shipping";
 import { BASE } from "../../../lib/config";
 import { formatJPY } from "../../../lib/money";
+import { shippingMargin } from "../../../lib/accounting";
 import { BackLink } from "../../../components/ListMemory";
 import { DataError, PageHead, ReadOnlyTag, StaffNotice, StatusBadge } from "../../../components/ui";
 import { trackingUrl } from "../../../../lib/orderStatus";
@@ -98,6 +99,19 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
             <Row label={t("Commission")}>{formatJPY(o.service_fee_jpy)}</Row>
             <Row label={t("Livraison")}>
               {(o.shipping_cost_jpy ?? 0) > 0 ? `${formatJPY(o.shipping_cost_jpy)} — ${o.shipping_paid ? t("payée") : t("à payer")}` : t("Non facturée")}
+            </Row>
+            <Row label={t("Coût réel d'envoi")}>
+              {o.shipping_real_cost_jpy == null ? (
+                <span style={{ color: "var(--av2-muted)" }}>{t("Non renseigné")}</span>
+              ) : (
+                <>
+                  {formatJPY(o.shipping_real_cost_jpy)}
+                  {(() => {
+                    const m = shippingMargin(o.shipping_cost_jpy, o.shipping_real_cost_jpy);
+                    return m == null ? null : <> · {t("marge")} <strong className={m < 0 ? "av2-error" : undefined}>{m >= 0 ? "+" : "−"}{formatJPY(Math.abs(m))}</strong></>;
+                  })()}
+                </>
+              )}
             </Row>
             <Row label={t("Livraison payée (estimée)")}>
               {shippingLinks.length > 0 ? `${formatJPY(shippingPaid)}${shippingMixed ? ` — ${t("au moins un lien mélange livraison et frais Kizuna")}` : ""}` : t("Aucun paiement de livraison trouvé")}

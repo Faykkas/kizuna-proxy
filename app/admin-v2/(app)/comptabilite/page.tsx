@@ -3,8 +3,8 @@ import { requireAccess } from "../../lib/access";
 import { createServerSupabase } from "../../lib/supabase-server";
 import { getL } from "../../lib/lang-server";
 import { loadOrdersForStats, loadPaidLinks, type EntityRow } from "../../lib/queries";
-import { loadEntitiesSafe, loadExpenses, loadPaidLinksForJournal, loadPurchasesSafe } from "../../lib/queriesAccounting";
-import { annualExpenseTotal, purchasesByMonth, buildReceipts, entityOn, missingPackageWeeks, monthlyExpenseAverage, summarizeByMonth } from "../../lib/accounting";
+import { loadEntitiesSafe, loadExpenses, loadPaidLinksForJournal, loadPurchasesSafe, loadShippingOrdersSafe } from "../../lib/queriesAccounting";
+import { annualExpenseTotal, purchasesByMonth, shippingMarginReport, buildReceipts, entityOn, missingPackageWeeks, monthlyExpenseAverage, summarizeByMonth } from "../../lib/accounting";
 import { isCommissionPackage } from "../../../lib/commissionPackage";
 import { computeCommissions, currentMonthJst } from "../../lib/commissions";
 import { BASE } from "../../lib/config";
@@ -29,15 +29,16 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
   const sb = await createServerSupabase();
   let data;
   try {
-    const [orders, paidForMargin, links, expenses, entities, purchases] = await Promise.all([
+    const [orders, paidForMargin, links, expenses, entities, purchases, shipping] = await Promise.all([
       loadOrdersForStats(sb),
       loadPaidLinks(sb),
       loadPaidLinksForJournal(sb),
       loadExpenses(sb),
       loadEntitiesSafe(sb),
       loadPurchasesSafe(sb),
+      loadShippingOrdersSafe(sb),
     ]);
-    data = { orders, paidForMargin, links, expenses, entities, purchases };
+    data = { orders, paidForMargin, links, expenses, entities, purchases, shipping };
   } catch (e) {
     return (
       <>
@@ -47,7 +48,7 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
     );
   }
 
-  const { orders, paidForMargin, links, expenses, entities, purchases } = data;
+  const { orders, paidForMargin, links, expenses, entities, purchases, shipping } = data;
   const purchaseByMonth = purchasesByMonth(purchases.rows);
   const receipts = buildReceipts(links);
   const receiptMonths = summarizeByMonth(receipts);
@@ -63,6 +64,7 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
   // Mois du journal affiché : celui demandé, sinon le plus récent de l'année avec des encaissements.
   const journalMonth = /^\d{4}-\d{2}$/.test(sp.mois ?? "") ? sp.mois! : [...receiptMonths.map((m) => m.month)].filter((m) => m.startsWith(year)).pop() ?? `${year}-01`;
   const journal = receipts.filter((r) => r.month === journalMonth);
+  const parcels = shippingMarginReport(shipping.rows, journalMonth);
   const hasEntity = journal.some((r) => entityOn(r.dateJst, entities as EntityRow[]) !== "");
 
   const expenseMonthly = monthlyExpenseAverage(expenses);
@@ -279,6 +281,57 @@ export default async function AccountingPage({ searchParams }: { searchParams: P
             {t("Rien n'a été ajouté : consultez PayPal pour plus de détails.")}
           </p>
         ) : null}
+      </div>
+
+      <div className="av2-card" id="colis">
+        <h2>{t("Marge sur les colis")} — <span style={{ textTransform: "capitalize" }}>{L.monthLabel(journalMonth)}</span></h2>
+        <p className="av2-sub" style={{ marginBottom: "0.6rem" }}>
+          {t("Livraison facturée au client − coût réel d'envoi, pour les commandes du mois (date d'achat). Le coût réel se renseigne dans chaque commande, après l'envoi.")}
+        </p>
+        {!shipping.available ? (
+          <Banner kind="warn">{t("Le coût réel d'envoi n'est pas encore activé dans Supabase : exécutez d'abord le SQL 20261128120000_orders_shipping_real_cost.sql.")}</Banner>
+        ) : parcels.rows.length === 0 ? (
+          <p style={{ color: "var(--av2-muted)" }}>{t("Aucun colis ce mois-ci.")}</p>
+        ) : (
+          <>
+            <div className="av2-grid cols-3" style={{ marginBottom: "0.8rem" }}>
+              <StatCard label={t("Marge colis (coûts renseignés)")} value={`${parcels.margin < 0 ? "−" : ""}${formatJPY(Math.abs(parcels.margin))}`} sub={t("Facturé {a} − coût réel {b}", { a: formatJPY(parcels.charged), b: formatJPY(parcels.real) })} />
+              <StatCard label={t("Coût réel à renseigner")} value={String(parcels.missing)} sub={t("Colis expédiés sans coût réel.")} />
+              <StatCard label={t("Envoyés sans livraison facturée")} value={String(parcels.unbilled)} sub={t("À facturer au client, ou mettre le coût réel à 0 si l'envoi était gratuit.")} />
+            </div>
+            <div className="av2-tablewrap">
+              <table className="av2-table">
+                <thead>
+                  <tr>
+                    <th>{t("Commande")}</th>
+                    <th>{t("Statut")}</th>
+                    <th className="r">{t("Livraison facturée")}</th>
+                    <th className="r">{t("Coût réel")}</th>
+                    <th className="r">{t("Marge")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {parcels.rows.map((r) => (
+                    <tr key={r.id}>
+                      <td>
+                        <Link className="av2-link" href={`${BASE}/commandes/${r.id}/modifier`}>#{r.id}</Link> {r.client_name}
+                        <small>{L.date(r.purchase_date)}</small>
+                      </td>
+                      <td>
+                        {L.statusLabel(r.status ?? "")}
+                        {r.flag === "unbilled" ? <small className="av2-error">{t("Livraison non facturée")}</small> : null}
+                        {r.flag === "missing" ? <small><Tag kind="soon">{t("coût réel à renseigner")}</Tag></small> : null}
+                      </td>
+                      <td className="r av2-nowrap">{r.charged ? formatJPY(r.charged) : "—"}</td>
+                      <td className="r av2-nowrap">{r.real == null ? "—" : formatJPY(r.real)}</td>
+                      <td className="r av2-nowrap">{r.margin == null ? "—" : <strong className={r.margin < 0 ? "av2-error" : undefined}>{r.margin >= 0 ? "+" : "−"}{formatJPY(Math.abs(r.margin))}</strong>}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </div>
 
       {purchases.available ? (

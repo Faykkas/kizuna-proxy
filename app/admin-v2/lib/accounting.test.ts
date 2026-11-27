@@ -1,7 +1,7 @@
 // Lancer : node --test app/admin-v2/lib/accounting.test.ts
 import test from "node:test";
 import assert from "node:assert/strict";
-import { annualExpenseTotal, purchasesByMonth, purchasesTotal, buildReceipts, csvCell, entityOn, missingPackageWeeks, monthlyExpenseAverage, receiptsToCsv, summarizeByMonth, toJst } from "./accounting.ts";
+import { annualExpenseTotal, purchasesByMonth, purchasesTotal, shippingMargin, shippingMarginReport, buildReceipts, csvCell, entityOn, missingPackageWeeks, monthlyExpenseAverage, receiptsToCsv, summarizeByMonth, toJst } from "./accounting.ts";
 
 const link = (o: Partial<Parameters<typeof buildReceipts>[0][number]> = {}) => ({
   id: "l1", label: "Mercari items", client_name: "Anna", paid_at: "2026-10-06T01:04:59.633+00:00",
@@ -115,4 +115,28 @@ test("Achats ponctuels : total par mois et par période, montants absurdes ignor
   assert.equal(purchasesTotal(list, "2026-11"), 5000);
   assert.equal(purchasesTotal(list, "2026"), 33000);
   assert.equal(purchasesTotal(list, "2025"), 0);
+});
+
+test("Marge colis : facturé − réel, colis non facturés et coûts manquants repérés", () => {
+  const o = (id: number, status: string, charged: number | null, real: number | null, date = "2026-11-20", name = "Client") =>
+    ({ id, client_name: name, status, purchase_date: date, shipping_cost_jpy: charged, shipping_paid: true, shipping_real_cost_jpy: real });
+  const r = shippingMarginReport([
+    o(1, "Shipped", 6150, 5800),          // marge +350
+    o(2, "Shipped", 87300, 90100),        // marge −2 800
+    o(3, "Shipped", 0, null, "2026-11-10", "Tatiana"), // envoyé sans livraison facturée
+    o(4, "Delivered", 7950, null),        // coût réel à renseigner
+    o(5, "Packing", 4510, null),          // pas encore envoyé : rien à signaler
+    o(6, "Cancelled", 5000, 4000),        // annulée : ignorée
+    o(7, "Delivered", 0, 0),              // remise en main propre, déclarée gratuite : OK
+    o(8, "Shipped", 9100, 8000, "2026-10-30"), // autre mois
+    o(9, "Delivered", 500, 0, "2026-11-01", "COMISSION PACKING 1/11"), // commission colis : ignorée
+  ], "2026-11");
+  assert.deepEqual(r.rows.map((x) => [x.id, x.flag]), [[3, "unbilled"], [1, "ok"], [2, "ok"], [4, "missing"], [5, "ok"], [7, "ok"]]);
+  assert.equal(r.margin, 350 - 2800 + 0);
+  assert.equal(r.charged, 6150 + 87300 + 0);
+  assert.equal(r.real, 5800 + 90100 + 0);
+  assert.equal(r.missing, 1);
+  assert.equal(r.unbilled, 1);
+  assert.equal(shippingMargin(6150, null), null);
+  assert.equal(shippingMargin(null, 4410), -4410);
 });

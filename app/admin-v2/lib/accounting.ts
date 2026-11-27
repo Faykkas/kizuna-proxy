@@ -290,3 +290,55 @@ export function entityOn(date: string, entities: Entity[]): string {
   const matching = dated.filter((e) => (!e.active_from || e.active_from <= date) && (!e.active_to || date <= e.active_to));
   return matching.length === 1 ? matching[0].name : "";
 }
+
+// ── Marge sur les colis : livraison facturée au client − coût réel d'envoi (orders.shipping_real_cost_jpy) ──
+
+export type ShippingOrder = {
+  id: number;
+  client_name: string | null;
+  status: string | null;
+  purchase_date: string | null;
+  shipping_cost_jpy: number | null;
+  shipping_paid: boolean | null;
+  shipping_real_cost_jpy: number | null;
+};
+
+const SENT = new Set(["Shipped", "Delivered"]);
+const COMMISSION_PKG = /^\s*comm?iss?ion\s+pack(?:age|ing)\b/i;
+
+/** Marge d'un colis, ou null si le coût réel n'est pas encore renseigné. */
+export function shippingMargin(charged: number | null | undefined, real: number | null | undefined): number | null {
+  if (real == null || !Number.isFinite(Number(real))) return null;
+  return yen(charged) - yen(real);
+}
+
+export type ShippingRow = ShippingOrder & { charged: number; real: number | null; margin: number | null; flag: "ok" | "missing" | "unbilled" };
+
+/**
+ * Colis d'une période (AAAA ou AAAA-MM, d'après la date d'achat de la commande) :
+ *   - « unbilled » : colis expédié sans livraison facturée (et coût réel non nul ou inconnu) ;
+ *   - « missing » : colis expédié dont le coût réel n'est pas encore renseigné ;
+ * Les commandes annulées et les « commission package » sont ignorées.
+ */
+export function shippingMarginReport(orders: ShippingOrder[], period: string) {
+  const rows: ShippingRow[] = orders
+    .filter((o) => (o.purchase_date ?? "").startsWith(period) && o.status !== "Cancelled" && !COMMISSION_PKG.test(o.client_name ?? ""))
+    .filter((o) => yen(o.shipping_cost_jpy) > 0 || o.shipping_real_cost_jpy != null || SENT.has(o.status ?? ""))
+    .map((o) => {
+      const charged = yen(o.shipping_cost_jpy);
+      const real = o.shipping_real_cost_jpy == null ? null : yen(o.shipping_real_cost_jpy);
+      const sent = SENT.has(o.status ?? "");
+      const flag: ShippingRow["flag"] = sent && charged === 0 && real !== 0 ? "unbilled" : sent && real == null ? "missing" : "ok";
+      return { ...o, charged, real, margin: shippingMargin(charged, real), flag };
+    })
+    .sort((a, b) => (a.purchase_date ?? "").localeCompare(b.purchase_date ?? "") || a.id - b.id);
+  const known = rows.filter((r) => r.margin != null);
+  return {
+    rows,
+    charged: known.reduce((s, r) => s + r.charged, 0),
+    real: known.reduce((s, r) => s + (r.real ?? 0), 0),
+    margin: known.reduce((s, r) => s + (r.margin ?? 0), 0),
+    missing: rows.filter((r) => r.flag === "missing").length,
+    unbilled: rows.filter((r) => r.flag === "unbilled").length,
+  };
+}

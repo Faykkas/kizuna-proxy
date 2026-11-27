@@ -14,6 +14,8 @@ import { findConflicts, validateOrderChanges, type Clean } from "../../lib/order
 
 export type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; error: string; conflicts?: string[] };
 
+const REAL_COST_HINT = "Le coût réel d'envoi n'est pas encore activé dans Supabase : exécutez d'abord le SQL 20261128120000_orders_shipping_real_cost.sql.";
+
 function todayJst(): string {
   return new Date(Date.now() + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
@@ -37,6 +39,8 @@ export async function createOrder(input: Record<string, unknown>): Promise<Actio
   const v = validateOrderChanges(withDefaults);
   if (!v.ok) return { ok: false, error: v.error };
   if (!v.clean.client_name) return { ok: false, error: "Le nom du client est obligatoire." };
+  // Coût réel d'envoi non renseigné à la création : on n'envoie pas la colonne (marche même avant le SQL 20261128120000).
+  if (v.clean.shipping_real_cost_jpy == null) delete v.clean.shipping_real_cost_jpy;
 
   const sb = await createServerSupabase();
   const { data, error } = await sb
@@ -81,7 +85,10 @@ export async function updateOrder(args: {
     .from("orders")
     .update({ ...v.clean, updated_at: new Date().toISOString() })
     .eq("id", args.id);
-  if (error) return { ok: false, error: `Enregistrement impossible : ${error.message}` };
+  if (error) {
+    if (/shipping_real_cost_jpy/.test(error.message)) return { ok: false, error: REAL_COST_HINT };
+    return { ok: false, error: `Enregistrement impossible : ${error.message}` };
+  }
   return { ok: true, changed: fields };
 }
 

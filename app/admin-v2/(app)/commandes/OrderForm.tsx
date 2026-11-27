@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createOrder, listProfiles, requestShippingPayment, updateOrder, type ProfileOption } from "./actions";
 import { diffFields, EDITABLE_FIELDS, ORDER_STATUSES } from "../../lib/orderFields";
 import { formatJPY } from "../../lib/money";
+import { shippingMargin } from "../../lib/accounting";
 import PhotoManager from "../../components/PhotoManager";
 import { useL } from "../../components/LangProvider";
 import { BASE } from "../../lib/config";
@@ -146,6 +147,25 @@ export default function OrderForm({ mode, order }: { mode: "create" | "edit"; or
           {field("item_price_jpy", t("Prix des articles"), { inputMode: "numeric" })}
           {field("service_fee_jpy", t("Commission Kizuna"), { inputMode: "numeric" })}
           {field("shipping_cost_jpy", t("Livraison"), { inputMode: "numeric" })}
+        </div>
+        <div className="av2-grid cols-3" style={{ marginTop: "0.8rem", alignItems: "end" }}>
+          <div className="av2-field">
+            <label htmlFor="shipping_real_cost_jpy">{t("Coût réel d'envoi (payé à la poste)")}</label>
+            <input id="shipping_real_cost_jpy" className="av2-input" inputMode="numeric" value={text("shipping_real_cost_jpy")} onChange={(e) => set("shipping_real_cost_jpy", e.target.value.replace(/\D/g, ""))} placeholder={t("À remplir après l'envoi")} />
+          </div>
+          <div className="av2-sub" style={{ gridColumn: "span 2", paddingBottom: "0.55rem" }}>
+            {(() => {
+              const m = shippingMargin(Number(text("shipping_cost_jpy")) || 0, text("shipping_real_cost_jpy") === "" ? null : Number(text("shipping_real_cost_jpy")));
+              if (m == null) return t("Marge sur ce colis : renseignez le coût réel après l'envoi.");
+              return (
+                <>
+                  {t("Marge sur ce colis :")}{" "}
+                  <strong className={m < 0 ? "av2-error" : undefined}>{m >= 0 ? "+" : "−"}{formatJPY(Math.abs(m))}</strong>
+                  {(Number(text("shipping_cost_jpy")) || 0) === 0 && m < 0 ? <> · {t("livraison non facturée au client")}</> : null}
+                </>
+              );
+            })()}
+          </div>
         </div>
         <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "center", marginTop: "0.8rem" }}>
           <label style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
