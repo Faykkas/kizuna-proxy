@@ -73,13 +73,13 @@ export default async function MayukoPage() {
         <StatCard
           label={t("Pas encore acheté")}
           value={formatJPY(waiting.total)}
-          sub={t("{n} commandes en cours d'achat ou en attente : pas comptées tant qu'elles ne sont pas « Acheté ».", { n: waiting.count })}
+          sub={t("{n} commandes en cours d'achat ou avec une action requise : pas comptées tant qu'elles ne sont pas « Acheté ».", { n: waiting.count })}
         />
       </div>
 
       <Banner kind="info">
         <strong>{t("La règle :")}</strong>{" "}
-        {t("on compte le prix des articles des commandes déjà achetées (statut « Acheté » ou plus loin), à partir du {d}. Les frais de service sont votre gain : ils ne sont jamais comptés ici. Les lignes « commission package » et les commandes annulées sont ignorées. Une livraison ou des taxes avancées par Mayuko s'ajoutent à la main comme « avance en plus ».", { d: L.date(since) })}
+        {t("on compte le prix des articles des commandes déjà achetées ou en attente de l'événement (statut « Attente de l'événement », « Acheté » ou plus loin), à partir du {d}. Les frais de service sont votre gain : ils ne sont jamais comptés ici. Les lignes « commission package » et les commandes annulées sont ignorées. Une livraison ou des taxes avancées par Mayuko s'ajoutent à la main comme « avance en plus ».", { d: L.date(since) })}
       </Banner>
 
       <LedgerManager entries={ledger.rows} due={Math.max(bal.due, 0)} />

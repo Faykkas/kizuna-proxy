@@ -4,8 +4,9 @@
 //   dû = achats des clients depuis la reprise (prix des ARTICLES, jamais les frais de service)
 //        + avances supplémentaires (livraison, taxes… payées par Mayuko)
 //        − remboursements déjà faits.
-// Un achat est compté quand la commande est au moins « Acheté » (les commandes « Demande reçue », « Achat en cours »,
-// « Attente de l'événement », « Action requise » et « Annulé » ne sont pas encore des achats faits par Mayuko).
+// Un achat est compté quand la commande est « Attente de l'événement » ou au moins « Acheté » : pour un événement, Mayuko
+// avance l'argent avant (réservation, billets, achats sur place). Les commandes « Demande reçue », « Achat en cours »,
+// « Action requise » et « Annulé » ne sont pas encore des achats faits par Mayuko.
 // Les lignes « commission package » ne sont pas des achats. La semaine va du lundi au dimanche.
 //
 // Fichier sans dépendance, testable seul.
@@ -28,8 +29,9 @@ export type LedgerEntry = {
   note: string | null;
 };
 
-/** Statuts qui veulent dire « l'article est acheté » (donc l'argent a été avancé). */
+/** Statuts qui veulent dire « l'argent a été avancé par Mayuko » (article acheté, ou commande en attente de l'événement). */
 const BOUGHT = new Set([
+  "Awaiting Event",
   "Purchased",
   "Seller Shipped",
   "Received in Japan",
@@ -43,7 +45,7 @@ const BOUGHT = new Set([
 ]);
 
 /** Statuts « pas encore acheté » : montrés à part, jamais comptés dans le dû. */
-const NOT_YET = new Set(["Purchasing", "Awaiting Event", "Action Required"]);
+const NOT_YET = new Set(["Purchasing", "Action Required"]);
 
 const COMMISSION_PACKAGE = /^\s*comm?iss?ion\s+pack(?:age|ing)\b/i;
 

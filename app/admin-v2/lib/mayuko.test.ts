@@ -26,11 +26,13 @@ test("on ne compte que les achats faits depuis la reprise, sur des commandes dé
     o(5, "2026-11-04", 4000, "Cancelled"),
     o(6, "2026-11-05", 7000, "Purchasing"), // pas encore acheté
     o(7, "2026-11-06", 2000, "Shipped"),
+    o(8, "2026-11-07", 6000, "Awaiting Event"), // en attente de l'événement : Mayuko a avancé l'argent
+    o(9, "2026-11-08", 1000, "Action Required"), // pas encore acheté
   ];
   const rows = repayableOrders(orders, "2026-11-01");
-  assert.deepEqual(rows.map((r) => r.id), [2, 3, 7]);
-  assert.equal(rows.reduce((s, r) => s + (r.item_price_jpy ?? 0), 0), 13000);
-  assert.deepEqual(notYetBoughtTotal(orders, "2026-11-01"), { total: 7000, count: 1 });
+  assert.deepEqual(rows.map((r) => r.id), [2, 3, 7, 8]);
+  assert.equal(rows.reduce((s, r) => s + (r.item_price_jpy ?? 0), 0), 19000);
+  assert.deepEqual(notYetBoughtTotal(orders, "2026-11-01"), { total: 8000, count: 2 });
 });
 
 test("les commissions colis et les commandes sans prix d'article ne sont pas des achats", () => {
