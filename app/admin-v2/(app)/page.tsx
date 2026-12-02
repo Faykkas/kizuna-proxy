@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAccess } from "../lib/access";
 import { createServerSupabase } from "../lib/supabase-server";
 import { getL } from "../lib/lang-server";
-import { computeCommissions, currentMonthJst, lastMonths } from "../lib/commissions";
+import { computeCommissions, currentMonthJst, lastMonths, weeklyCommissions } from "../lib/commissions";
 import { countNewRequests, countPendingLinks, loadOrdersForStats, loadPaidLinks } from "../lib/queries";
 import { loadEntitiesSafe, loadMayukoLedgerSafe, loadPurchasesSafe } from "../lib/queriesAccounting";
 import { FALLBACK_START, balance, repayableOrders } from "../lib/mayuko";
@@ -13,13 +13,14 @@ import { isActiveStatus } from "../lib/status";
 import { isCommissionPackage } from "../../lib/commissionPackage.ts";
 import { DataError, PageHead, ReadOnlyTag, SoonCard, StaffNotice, StatCard, Tag } from "../components/ui";
 import CommissionChart from "../components/CommissionChart";
+import WeeklyChart from "../components/WeeklyChart";
 
 export async function generateMetadata() {
   const { t } = await getL();
   return { title: `${t("Tableau de bord")} — ${t("Administration Kizuna")}` };
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ semaines?: string }> }) {
   // Les lectures démarrent tout de suite, en même temps que la vérification d'accès (la RLS protège les données quoi qu'il arrive).
   const dataP = createServerSupabase().then((sb) => Promise.all([loadOrdersForStats(sb), loadPaidLinks(sb), countPendingLinks(sb), countNewRequests(sb).catch(() => 0), loadEntitiesSafe(sb).catch(() => []), loadMayukoLedgerSafe(sb).catch(() => ({ available: false, rows: [] })), loadPurchasesSafe(sb).catch(() => ({ available: false, rows: [] }))]));
   dataP.catch(() => {});
@@ -61,6 +62,14 @@ export default async function DashboardPage() {
   const yearTotal = report.months.filter((m) => m.month.startsWith(year)).reduce((s, m) => s + m.total, 0);
 
   const chart = lastMonths(month, 12).map((m) => ({ month: m, total: byMonth.get(m)?.total ?? 0 }));
+
+  // Gains par semaine : mois choisi (?semaines=AAAA-MM), sinon le mois en cours. Boutons pour chaque mois avec des gains.
+  const sp = await searchParams;
+  const weekMonths = [...new Set([...report.months.map((m) => m.month), month])].sort();
+  const weekMonth = /^\d{4}-\d{2}$/.test(sp.semaines ?? "") && weekMonths.includes(sp.semaines!) ? sp.semaines! : month;
+  const weekly = weeklyCommissions(orders, links, weekMonth);
+  const todayJst = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+  const bestWeek = weekly.weeks.reduce((b, w) => (w.total > b.total ? w : b), weekly.weeks[0]);
   const years = [...new Set(report.months.map((m) => m.month.slice(0, 4)))];
   const perYear = years.map((y) => ({
     year: y,
@@ -192,6 +201,55 @@ export default async function DashboardPage() {
             )
           }
         />
+      </div>
+
+      <div className="av2-card" id="semaines">
+        <div className="av2-head" style={{ marginBottom: "0.5rem" }}>
+          <div>
+            <h2>
+              {t("Gains par semaine")} — <span style={{ textTransform: "capitalize" }}>{L.monthLabel(weekMonth)}</span>
+            </h2>
+            <p className="av2-sub">
+              {t("Total du mois : {x}", { x: formatJPY(weekly.total) })}
+              {bestWeek && bestWeek.total > 0 ? <> · {t("meilleure semaine : {a} → {b} ({x})", { a: L.date(bestWeek.start), b: L.date(bestWeek.end), x: formatJPY(bestWeek.total) })}</> : null}
+            </p>
+          </div>
+        </div>
+        <div className="av2-filters" role="navigation" aria-label={t("Choix du mois")} style={{ marginBottom: "0.6rem" }}>
+          {weekMonths.map((m) => (
+            <Link key={m} className={m === weekMonth ? "av2-btn" : "av2-btn ghost"} href={`${BASE}?semaines=${m}#semaines`} style={{ textTransform: "capitalize" }}>
+              {L.monthShort(m)} {m.slice(2, 4)}
+            </Link>
+          ))}
+        </div>
+        <WeeklyChart weeks={weekly.weeks} today={todayJst} />
+        <details style={{ marginTop: "0.6rem" }}>
+          <summary style={{ cursor: "pointer", color: "var(--av2-muted)", fontSize: "0.88rem" }}>{t("Voir les chiffres")}</summary>
+          <div className="av2-tablewrap" style={{ marginTop: "0.6rem" }}>
+            <table className="av2-table">
+              <thead>
+                <tr>
+                  <th>{t("Semaine")}</th>
+                  <th className="r">{t("Frais de service")}</th>
+                  <th className="r">{t("Marge PayPal")}</th>
+                  <th className="r">{t("Total")}</th>
+                  <th className="r">{t("Commandes")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {weekly.weeks.map((w) => (
+                  <tr key={w.start}>
+                    <td>{t("{a} → {b}", { a: L.date(w.start), b: L.date(w.end) })}</td>
+                    <td className="r">{formatJPY(w.serviceFees)}</td>
+                    <td className="r">{formatJPY(w.paypalMargin)}</td>
+                    <td className="r"><strong>{formatJPY(w.total)}</strong></td>
+                    <td className="r">{w.orderCount}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       </div>
 
       <div className="av2-grid cols-2" style={{ gridTemplateColumns: "minmax(0, 2fr) minmax(0, 1fr)" }}>

@@ -1,7 +1,7 @@
 // Lancer : node --test app/admin-v2/lib/commissions.test.ts
 import test from "node:test";
 import assert from "node:assert/strict";
-import { computeCommissions, currentMonthJst, lastMonths } from "./commissions.ts";
+import { computeCommissions, currentMonthJst, lastMonths, monthWeeks, weeklyCommissions } from "./commissions.ts";
 
 test("ignore Pending et Cancelled, groupe par mois de purchase_date", () => {
   const r = computeCommissions(
@@ -68,4 +68,30 @@ test("commission package : gagnée mais pas comptée comme commande", () => {
   assert.equal(m.orderCount, 1); // une seule vraie commande
   assert.equal(m.packageCount, 2);
   assert.equal(m.packageCommission, 6200);
+});
+
+test("semaines d'un mois : lundi → dimanche, coupées aux bornes du mois", () => {
+  assert.deepEqual(monthWeeks("2026-11").map((w) => `${w.start.slice(8)}-${w.end.slice(8)}`), ["01-01", "02-08", "09-15", "16-22", "23-29", "30-30"]);
+  assert.deepEqual(monthWeeks("2026-12").map((w) => `${w.start.slice(8)}-${w.end.slice(8)}`), ["01-06", "07-13", "14-20", "21-27", "28-31"]);
+  assert.deepEqual(monthWeeks("2027-02").map((w) => `${w.start.slice(8)}-${w.end.slice(8)}`), ["01-07", "08-14", "15-21", "22-28"]);
+});
+
+test("gains par semaine : même formule que le mois, la somme des semaines = le total du mois", () => {
+  const orders = [
+    { status: "Shipped", purchase_date: "2026-11-01", service_fee_jpy: 4000, item_price_jpy: 35200, client_name: "A" },
+    { status: "Purchased", purchase_date: "2026-11-05", service_fee_jpy: 16170, item_price_jpy: 1, client_name: "B" },
+    { status: "Pending", purchase_date: "2026-11-05", service_fee_jpy: 9999, item_price_jpy: 1, client_name: "C" }, // pas gagné
+    { status: "Delivered", purchase_date: "2026-11-30", service_fee_jpy: 3000, item_price_jpy: 1, client_name: "D" },
+    { status: "Delivered", purchase_date: "2026-11-12", service_fee_jpy: 500, item_price_jpy: 0, client_name: "COMISSION PACKING 12/11" },
+    { status: "Shipped", purchase_date: "2026-10-31", service_fee_jpy: 7000, item_price_jpy: 1, client_name: "E" }, // autre mois
+  ];
+  const links = [
+    { paid_at: "2026-11-06T10:00:00Z", paypal_fee_jpy: 2352, paypal_real_fee_jpy: 1744 },
+    { paid_at: "2026-11-23T10:00:00Z", paypal_fee_jpy: 600, paypal_real_fee_jpy: null }, // frais réel inconnu : ignoré
+  ];
+  const { weeks, total } = weeklyCommissions(orders, links, "2026-11");
+  assert.deepEqual(weeks.map((w) => w.total), [4000, 16170 + 608, 500, 0, 0, 3000]);
+  assert.equal(weeks[2].orderCount, 0); // la commission colis ne compte pas comme commande
+  const month = computeCommissions(orders, links).months.find((m) => m.month === "2026-11");
+  assert.equal(total, month?.total);
 });

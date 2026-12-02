@@ -231,4 +231,11 @@ export const JA_FINANCE: Record<string, string> = {
   "Livraison facturée": "請求した送料",
   "Livraison non facturée": "送料未請求",
   "coût réel à renseigner": "送料の入力待ち",
+  // Gains par semaine (tableau de bord)
+  "Gains par semaine": "週ごとの利益",
+  "Total du mois : {x}": "今月の合計：{x}",
+  "meilleure semaine : {a} → {b} ({x})": "最高の週：{a} → {b}（{x}）",
+  "Choix du mois": "月を選択",
+  "Semaine": "週",
+  "{n} cmd": "{n}件",
 };

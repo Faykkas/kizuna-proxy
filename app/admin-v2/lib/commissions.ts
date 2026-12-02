@@ -123,3 +123,50 @@ export function lastMonths(endMonth: string, n: number): string[] {
   }
   return out;
 }
+
+// ── Gains par semaine, dans un mois ──────────────────────────────────────
+// Même formule que computeCommissions (frais de service par date d'achat + marge PayPal par date de paiement),
+// découpée en semaines du lundi au dimanche, coupées aux bornes du mois : la somme des semaines = le total du mois.
+
+export type WeekCommission = { start: string; end: string; serviceFees: number; paypalMargin: number; total: number; orderCount: number };
+
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+/** Semaines (lundi → dimanche) d'un mois AAAA-MM, coupées au 1er et au dernier jour du mois. */
+export function monthWeeks(month: string): { start: string; end: string }[] {
+  const [y, m] = month.split("-").map(Number);
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const out: { start: string; end: string }[] = [];
+  let startDay = 1;
+  for (let d = 1; d <= days; d++) {
+    const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = dimanche
+    if (dow === 0 || d === days) {
+      out.push({ start: `${month}-${pad2(startDay)}`, end: `${month}-${pad2(d)}` });
+      startDay = d + 1;
+    }
+  }
+  return out;
+}
+
+export function weeklyCommissions(orders: OrderLite[], links: PaidLinkLite[], month: string): { weeks: WeekCommission[]; total: number } {
+  const anomalies: string[] = [];
+  const weeks: WeekCommission[] = monthWeeks(month).map((w) => ({ ...w, serviceFees: 0, paypalMargin: 0, total: 0, orderCount: 0 }));
+  const find = (day: string) => weeks.find((w) => day >= w.start && day <= w.end);
+
+  for (const o of orders) {
+    if (!isEarnedStatus(o.status) || !o.purchase_date || !o.purchase_date.startsWith(month)) continue;
+    const w = find(o.purchase_date.slice(0, 10));
+    if (!w) continue;
+    w.serviceFees += yen(o.service_fee_jpy, "service_fee_jpy", anomalies);
+    if (!isCommissionPackage(o)) w.orderCount += 1;
+  }
+  for (const l of links) {
+    if (!l.paid_at || l.paypal_real_fee_jpy == null || !l.paid_at.startsWith(month)) continue;
+    const charged = yen(l.paypal_fee_jpy, "paypal_fee_jpy", anomalies);
+    if (charged <= 0) continue;
+    const w = find(l.paid_at.slice(0, 10));
+    if (w) w.paypalMargin += charged - yen(l.paypal_real_fee_jpy, "paypal_real_fee_jpy", anomalies);
+  }
+  for (const w of weeks) w.total = w.serviceFees + w.paypalMargin;
+  return { weeks, total: weeks.reduce((s, w) => s + w.total, 0) };
+}
