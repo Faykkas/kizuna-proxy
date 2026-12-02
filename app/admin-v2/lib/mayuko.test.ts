@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { addDays, advanceCategory, advanceNoteText, advancesByCategory, balance, groupByWeek, noteWithCategory, notYetBoughtTotal, repayableOrders, weekStart, type PurchaseOrder } from "./mayuko.ts";
+import { addDays, advanceCategory, advanceNoteText, advancesByCategory, balance, groupByWeek, monthlyStatement, noteWithCategory, notYetBoughtTotal, repayableOrders, weekStart, type LedgerEntry, type PurchaseOrder } from "./mayuko.ts";
 
 const o = (id: number, date: string, price: number, status = "Purchased", name = "Client"): PurchaseOrder => ({
   id,
@@ -72,4 +72,28 @@ test("avances : la catégorie (livraison, Zonos, autre) est lue et écrite dans 
   assert.equal(advanceNoteText("Taxes Zonos — Marlon"), "Marlon");
   const e = (id: number, kind: "advance" | "repayment", amount_jpy: number, note: string | null) => ({ id, entry_date: "2026-11-10", kind, amount_jpy, note });
   assert.deepEqual(advancesByCategory([e(1, "advance", 35710, "Livraisons"), e(2, "advance", 4964, "Taxes Zonos"), e(3, "advance", 100, null), e(4, "repayment", 500000, "Livraison")]), { shipping: 35710, zonos: 4964, other: 0, unsorted: 100 });
+});
+
+test("relevé par mois : remboursements imputés aux mois les plus anciens d'abord", () => {
+  const orders = [o(1, "2026-11-03", 1_000_000, "Shipped"), o(2, "2026-11-20", 500_000, "Shipped"), o(3, "2026-12-01", 300_000, "Purchased")];
+  const ledger: LedgerEntry[] = [
+    { id: 1, entry_date: "2026-11-10", kind: "advance", amount_jpy: 50_000, note: "Livraison" },
+    { id: 2, entry_date: "2026-11-22", kind: "repayment", amount_jpy: 1_200_000, note: null },
+    { id: 3, entry_date: "2026-12-01", kind: "advance", amount_jpy: 20_000, note: "Taxes Zonos" },
+    { id: 4, entry_date: "2026-12-02", kind: "repayment", amount_jpy: 300_000, note: null },
+  ];
+  const { months, credit } = monthlyStatement(orders, ledger);
+  assert.deepEqual(months.map((m) => [m.month, m.owed, m.settled, m.remaining, m.repaidDuringMonth]), [
+    ["2026-11", 1_550_000, 1_500_000, 50_000, 1_200_000],
+    ["2026-12", 320_000, 0, 320_000, 300_000],
+  ]);
+  assert.equal(credit, 0);
+  // le total restant = solde global
+  assert.equal(months.reduce((s, m) => s + m.remaining, 0), balance(1_800_000, ledger).due);
+});
+
+test("relevé par mois : trop remboursé = crédit, aucun mois négatif", () => {
+  const { months, credit } = monthlyStatement([o(1, "2026-11-03", 100_000, "Shipped")], [{ id: 1, entry_date: "2026-11-30", kind: "repayment", amount_jpy: 150_000, note: null }]);
+  assert.deepEqual(months.map((m) => [m.month, m.remaining]), [["2026-11", 0]]);
+  assert.equal(credit, 50_000);
 });

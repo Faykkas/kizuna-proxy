@@ -50,4 +50,15 @@ export const JA_MAYUKO: Record<string, string> = {
   "Avance : autre": "立替：その他",
   "Choisissez le type d'avance (livraison, taxes Zonos ou autre).": "立替の種類（送料・Zonos税金・その他）を選んでください。",
   "Pour changer le type d'une avance, exécutez d'abord le SQL 20261114130000_mayuko_ledger_note_update.sql dans Supabase.": "立替の種類を変更するには、先にSupabaseでSQL 20261114130000_mayuko_ledger_note_update.sql を実行してください。",
+  // Relevé par mois
+  "Par mois : ce qu'il reste à rendre": "月ごと：まだ返済していない金額",
+  "Achats (date d'achat) + avances (date de l'avance) de chaque mois. Les remboursements règlent d'abord le mois le plus ancien.": "各月の購入（購入日）＋立替（立替日）。返済は古い月から順に充当します。",
+  "Achats": "購入",
+  "Avances": "立替",
+  "Total dû": "合計",
+  "Déjà réglé": "返済済み",
+  "Reste à rendre": "未返済",
+  "virements faits ce mois-ci : {x}": "今月の振込：{x}",
+  "Réglé": "完済",
+  "Trop remboursé : {x} d'avance pour Mayuko (déduit des prochains achats).": "返済しすぎ：{x}（次回の購入から差し引きます）",
 };

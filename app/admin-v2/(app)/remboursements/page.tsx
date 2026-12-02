@@ -4,7 +4,7 @@ import { createServerSupabase } from "../../lib/supabase-server";
 import { getL } from "../../lib/lang-server";
 import { loadOrdersForStats } from "../../lib/queries";
 import { loadEntitiesSafe, loadMayukoLedgerSafe } from "../../lib/queriesAccounting";
-import { FALLBACK_START, balance, groupByWeek, notYetBoughtTotal, repayableOrders } from "../../lib/mayuko";
+import { FALLBACK_START, balance, groupByWeek, monthlyStatement, notYetBoughtTotal, repayableOrders } from "../../lib/mayuko";
 import { BASE } from "../../lib/config";
 import { formatJPY } from "../../lib/money";
 import { Banner, DataError, PageHead, StaffNotice, StatCard } from "../../components/ui";
@@ -51,6 +51,7 @@ export default async function MayukoPage() {
   const purchasesTotal = purchases.reduce((s, o) => s + Math.round(o.item_price_jpy ?? 0), 0);
   const bal = balance(purchasesTotal, ledger.rows);
   const waiting = notYetBoughtTotal(orders, since);
+  const statement = monthlyStatement(purchases, ledger.rows);
 
   return (
     <>
@@ -75,6 +76,49 @@ export default async function MayukoPage() {
           value={formatJPY(waiting.total)}
           sub={t("{n} commandes en cours d'achat ou avec une action requise : pas comptées tant qu'elles ne sont pas « Acheté ».", { n: waiting.count })}
         />
+      </div>
+
+      <div className="av2-card">
+        <h2>{t("Par mois : ce qu'il reste à rendre")}</h2>
+        <p className="av2-sub" style={{ marginBottom: "0.6rem" }}>
+          {t("Achats (date d'achat) + avances (date de l'avance) de chaque mois. Les remboursements règlent d'abord le mois le plus ancien.")}
+        </p>
+        {statement.months.length === 0 ? (
+          <p style={{ color: "var(--av2-muted)" }}>{t("Aucun achat compté depuis cette date.")}</p>
+        ) : (
+          <div className="av2-tablewrap">
+            <table className="av2-table">
+              <thead>
+                <tr>
+                  <th>{t("Mois")}</th>
+                  <th className="r">{t("Achats")}</th>
+                  <th className="r">{t("Avances")}</th>
+                  <th className="r">{t("Total dû")}</th>
+                  <th className="r">{t("Déjà réglé")}</th>
+                  <th className="r">{t("Reste à rendre")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...statement.months].reverse().map((m) => (
+                  <tr key={m.month}>
+                    <td style={{ textTransform: "capitalize" }}>
+                      {L.monthLabel(m.month)}
+                      {m.repaidDuringMonth > 0 ? <small>{t("virements faits ce mois-ci : {x}", { x: formatJPY(m.repaidDuringMonth) })}</small> : null}
+                    </td>
+                    <td className="r av2-nowrap">{formatJPY(m.purchases)}</td>
+                    <td className="r av2-nowrap">{m.advances ? formatJPY(m.advances) : "—"}</td>
+                    <td className="r av2-nowrap">{formatJPY(m.owed)}</td>
+                    <td className="r av2-nowrap">{formatJPY(m.settled)}</td>
+                    <td className="r av2-nowrap">{m.remaining > 0 ? <strong>{formatJPY(m.remaining)}</strong> : <span style={{ color: "var(--av2-ok)", fontWeight: 600 }}>{t("Réglé")} ✓</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {statement.credit > 0 ? (
+          <p className="av2-sub" style={{ marginTop: "0.6rem" }}>{t("Trop remboursé : {x} d'avance pour Mayuko (déduit des prochains achats).", { x: formatJPY(statement.credit) })}</p>
+        ) : null}
       </div>
 
       <Banner kind="info">

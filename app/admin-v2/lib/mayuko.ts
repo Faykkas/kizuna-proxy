@@ -151,3 +151,42 @@ export function advancesByCategory(ledger: LedgerEntry[]): Record<AdvanceCategor
   }
   return out;
 }
+
+// ── Relevé par mois ──────────────────────────────────────────────────────
+// Pour chaque mois : achats (date d'achat) + avances (date de l'avance) = dû pour ce mois.
+// Les remboursements sont imputés aux mois les plus anciens d'abord : « reste à rendre » dit ce qui n'est pas encore
+// réglé pour chaque mois. Un trop-remboursé apparaît comme « crédit ».
+
+export type MonthStatement = {
+  month: string; // AAAA-MM
+  purchases: number;
+  advances: number;
+  owed: number;
+  repaidDuringMonth: number; // virements faits pendant ce mois (information)
+  settled: number; // part du dû de ce mois déjà réglée (remboursements imputés)
+  remaining: number;
+};
+
+export function monthlyStatement(purchases: PurchaseOrder[], ledger: LedgerEntry[]): { months: MonthStatement[]; credit: number } {
+  const map = new Map<string, MonthStatement>();
+  const get = (m: string) => {
+    if (!map.has(m)) map.set(m, { month: m, purchases: 0, advances: 0, owed: 0, repaidDuringMonth: 0, settled: 0, remaining: 0 });
+    return map.get(m)!;
+  };
+  for (const o of purchases) if (isDay(o.purchase_date)) get(o.purchase_date.slice(0, 7)).purchases += yen(o.item_price_jpy);
+  for (const e of ledger) {
+    if (!isDay(e.entry_date)) continue;
+    const s = get(e.entry_date.slice(0, 7));
+    if (e.kind === "advance") s.advances += yen(e.amount_jpy);
+    else s.repaidDuringMonth += yen(e.amount_jpy);
+  }
+  let pool = ledger.filter((e) => e.kind === "repayment").reduce((s, e) => s + yen(e.amount_jpy), 0);
+  const months = [...map.values()].sort((a, b) => a.month.localeCompare(b.month));
+  for (const m of months) {
+    m.owed = m.purchases + m.advances;
+    m.settled = Math.min(m.owed, pool);
+    pool -= m.settled;
+    m.remaining = m.owed - m.settled;
+  }
+  return { months, credit: pool };
+}
