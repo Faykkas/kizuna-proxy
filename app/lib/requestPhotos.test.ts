@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hasLinkOrPhoto, hasProductLink, parsePhotoDataUrl, withPhotoLinks, MAX_PHOTO_BYTES } from "./requestPhotos.ts";
+import { parsePhotoDataUrl, withPhotoLinks, MAX_PHOTO_BYTES } from "./requestPhotos.ts";
 import { REQUEST_COPY } from "../components/requestCopy.ts";
 
 const jpeg = (size: number) => {
@@ -8,15 +8,6 @@ const jpeg = (size: number) => {
   b[0] = 0xff; b[1] = 0xd8; b[2] = 0xff; b[size - 2] = 0xff; b[size - 1] = 0xd9;
   return "data:image/jpeg;base64," + Buffer.from(b).toString("base64");
 };
-
-test("demande : un lien OU une photo est obligatoire, un nom seul ne suffit pas", () => {
-  assert.equal(hasLinkOrPhoto("", "the new Pikachu plush from Pokémon Center", 0), false);
-  assert.equal(hasLinkOrPhoto("https://jp.mercari.com/item/m123", "", 0), true);
-  assert.equal(hasLinkOrPhoto("", "voici le lien https://www.pokemoncenter-online.com/abc taille M", 0), true);
-  assert.equal(hasLinkOrPhoto("", "Peluche Pikachu taille M", 1), true);
-  assert.equal(hasProductLink("http://x", ""), false); // pas un vrai lien
-  assert.equal(hasProductLink("mercari", ""), false);
-});
 
 test("demande : seules de vraies photos JPEG de moins de 1 Mo sont acceptées", () => {
   const ok = parsePhotoDataUrl(jpeg(2000));

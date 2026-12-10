@@ -3,9 +3,10 @@
 // app/components/RequestForm.tsx
 //
 // Formulaire « Demander un article » (12 langues : requestCopy.ts).
-// Règle de Kizuna, affichée en haut et vérifiée avant l'envoi : il faut un lien vers le produit exact OU une photo, plus
-// les détails (édition, taille, couleur, quantité). Un nom seul ne suffit pas ; les demandes incomplètes ou irréalistes
-// ne reçoivent pas de réponse. Les photos sont réduites en JPEG dans le navigateur (1280 px, sans données EXIF/GPS).
+// Règle de Kizuna, affichée en haut comme consigne (pas bloquante) : un lien vers le produit exact ou une photo, plus les
+// détails (édition, taille, couleur, quantité). Un nom seul ne suffit pas ; les demandes incomplètes ou irréalistes ne
+// reçoivent pas de réponse. Lien et photos restent facultatifs. Les photos sont réduites en JPEG dans le navigateur
+// (1280 px, sans données EXIF/GPS).
 
 import { useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
@@ -15,7 +16,7 @@ import Maneki from "./pixel/Maneki";
 import LinkPreviewCard from "./LinkPreview";
 import { useLanguage } from "../lib/language";
 import { requestCopy } from "./requestCopy";
-import { MAX_PHOTOS, hasLinkOrPhoto } from "../lib/requestPhotos";
+import { MAX_PHOTOS } from "../lib/requestPhotos";
 
 const FORMSPREE_ID = "https://formspree.io/f/mnjoypyk";
 const PHOTO_TYPES = /^image\/(jpeg|png|webp|heic|heif|gif)$/i;
@@ -114,7 +115,7 @@ export default function RequestForm({ t }) {
 
   function update(k, v) {
     setForm(p => ({ ...p, [k]: v }));
-    if (errors[k] || (errors.linkOrPhoto && (k === "itemLink" || k === "message"))) setErrors(p => ({ ...p, [k]: "", linkOrPhoto: "" }));
+    if (errors[k]) setErrors(p => ({ ...p, [k]: "" }));
   }
 
   async function addPhotos(fileList) {
@@ -129,7 +130,7 @@ export default function RequestForm({ t }) {
     }
     if (added.length) {
       setPhotos(p => [...p, ...added].slice(0, MAX_PHOTOS));
-      setErrors(p => ({ ...p, linkOrPhoto: "", ...(files.length <= room ? { photos: "" } : {}) }));
+      if (files.length <= room) setErrors(p => ({ ...p, photos: "" }));
     }
     if (fileRef.current) fileRef.current.value = "";
   }
@@ -137,7 +138,6 @@ export default function RequestForm({ t }) {
   function validate() {
     const e = {};
     if (form.message.trim().length < 8) e.message = c.err.details;
-    if (!hasLinkOrPhoto(form.itemLink, form.message, photos.length)) e.linkOrPhoto = c.err.linkOrPhoto;
     if (!form.email.trim()) e.email = c.err.email;
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = c.err.emailInvalid;
     if (!form.country.trim()) e.country = c.err.country;
@@ -251,7 +251,6 @@ export default function RequestForm({ t }) {
         <span className="f-hint">{c.photos.hint}</span>
         {errors.photos && <span className="f-err">{errors.photos}</span>}
       </div>
-      {errors.linkOrPhoto && <p className="f-err req-err-block" role="alert">{errors.linkOrPhoto}</p>}
 
       <div className="f-field">
         <label htmlFor="req-what">{c.details.label}</label>

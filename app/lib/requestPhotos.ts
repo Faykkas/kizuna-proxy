@@ -1,4 +1,4 @@
-// Formulaire « Demander un article » : règle « un lien OU une photo » et contrôle des photos envoyées. Fonctions pures, testées.
+// Formulaire « Demander un article » : contrôle des photos envoyées (facultatives). Fonctions pures, testées.
 //
 // Les photos sont réduites et ré-encodées en JPEG dans le navigateur (1280 px max, ce qui retire aussi les données EXIF
 // comme la position GPS), puis envoyées avec la demande. Le serveur n'accepte que de vrais fichiers JPEG de moins de 1 Mo,
@@ -7,16 +7,6 @@
 export const MAX_PHOTOS = 3;
 export const MAX_PHOTO_BYTES = 1_000_000;
 const PREFIX = "data:image/jpeg;base64,";
-
-/** Un lien http(s) dans le champ lien ou dans la description. */
-export function hasProductLink(link: string, details = ""): boolean {
-  return /https?:\/\/[^\s.]+\.[^\s]+/i.test(`${link || ""} ${details || ""}`);
-}
-
-/** Règle du formulaire : il faut un lien vers le produit exact OU au moins une photo. */
-export function hasLinkOrPhoto(link: string, details: string, photoCount: number): boolean {
-  return photoCount > 0 || hasProductLink(link, details);
-}
 
 /** Vérifie une photo reçue (data URL JPEG) et renvoie ses octets, ou une erreur. */
 export function parsePhotoDataUrl(input: unknown): { ok: true; bytes: Uint8Array } | { ok: false; error: string } {

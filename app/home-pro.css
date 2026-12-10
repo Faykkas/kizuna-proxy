@@ -888,4 +888,3 @@ nav.breadcrumb { position: static; -webkit-backdrop-filter: none; backdrop-filte
 .req-photo-add:hover { border-color: var(--red); color: var(--red); }
 .req-photo-add span { font-size: 1.4rem; line-height: 1; }
 .req-photo-add input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.req-err-block { margin: -.4rem 0 1rem; padding: .6rem .8rem; border-radius: 8px; background: rgba(255, 138, 150, .1); }
