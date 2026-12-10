@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { cleanRequest, type RequestRow } from "../../lib/requestIntake";
 import { notifyOwner } from "../../lib/notifyRequest";
+import { MAX_PHOTOS, parsePhotoDataUrl, withPhotoLinks } from "../../lib/requestPhotos";
 
 // Réception des demandes du site (formulaire complet, mini-formulaire, formulaire business).
 // Ordre voulu : 1) contrôler, 2) ENREGISTRER (source de vérité), 3) prévenir (Discord + email), 4) répondre.
@@ -9,7 +10,8 @@ import { notifyOwner } from "../../lib/notifyRequest";
 
 export const runtime = "nodejs";
 
-const MAX_BODY = 30_000;
+const MAX_BODY = 30_000 + MAX_PHOTOS * 1_400_000; // texte + 3 photos JPEG (≤ 1 Mo chacune, encodées en base64)
+const PHOTO_BUCKET = "gallery"; // stockage public déjà utilisé par la boutique ; noms de fichiers aléatoires, dossier requests/
 const PER_EMAIL_PER_HOUR = 5;
 
 function admin() {
@@ -62,6 +64,25 @@ export async function POST(request: Request) {
     const duplicate = recent.find((r) => r.items === row.items && Date.parse(r.created_at) > Date.now() - 600_000);
     if (duplicate) return Response.json({ ok: true, id: duplicate.id, duplicate: true });
     if (recent.length >= PER_EMAIL_PER_HOUR) return Response.json({ ok: false, error: "Trop de demandes, réessayez plus tard." }, { status: 429 });
+  }
+
+  // Photos du produit (formulaire complet) : contrôlées, puis enregistrées APRÈS les limites anti-abus ci-dessus.
+  const photos = Array.isArray(body.photos) ? body.photos.slice(0, MAX_PHOTOS) : [];
+  if (photos.length) {
+    const urls: string[] = [];
+    const month = new Date().toISOString().slice(0, 7);
+    for (const p of photos) {
+      const parsed = parsePhotoDataUrl(p);
+      if (!parsed.ok) return Response.json({ ok: false, error: parsed.error }, { status: 400 });
+      const path = `requests/${month}/${crypto.randomUUID()}.jpg`;
+      const { error: upErr } = await db.storage.from(PHOTO_BUCKET).upload(path, parsed.bytes, { contentType: "image/jpeg", upsert: false });
+      if (upErr) {
+        console.error("requests: envoi de photo impossible", upErr.message);
+        continue; // la demande passe quand même : la photo manquante est signalée dans le texte
+      }
+      urls.push(db.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl);
+    }
+    row.items = withPhotoLinks(row.items, urls) + (urls.length < photos.length ? "\n(une photo n'a pas pu être enregistrée)" : "");
   }
 
   const { data, error } = await db.from("requests").insert(row).select("id").single();

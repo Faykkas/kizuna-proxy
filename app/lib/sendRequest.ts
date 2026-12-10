@@ -6,7 +6,7 @@ import { supabase } from "./supabase";
 export type SendOutcome = "ok" | "rejected" | "failed";
 
 /** "ok" : enregistrée. "rejected" : refusée (données invalides, trop de demandes) — inutile de réessayer ailleurs. "failed" : panne (réseau/serveur) — plan B. */
-export async function postRequest(row: Record<string, unknown>, extra: { website?: string } = {}): Promise<SendOutcome> {
+export async function postRequest(row: Record<string, unknown>, extra: { website?: string; photos?: string[] } = {}): Promise<SendOutcome> {
   try {
     let accessToken: string | undefined;
     try {
