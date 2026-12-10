@@ -8,7 +8,7 @@
 import SiteNav from "./components/SiteNav";
 import SiteFooter from "./components/SiteFooter";
 import AnnounceBar from "./components/AnnounceBar";
-import { XmasBand } from "./christmas/XmasParts";
+import { HolidayBand } from "./holidays/HolidayParts";
 import { HeroPro, CategoryGrid, TokyoBand, PhotoCredits } from "./components/sections/HomePro";
 import { StoryProof } from "./components/sections/HomeStory";
 import PriceEstimator from "./components/sections/PriceEstimator";
@@ -28,8 +28,8 @@ export default function Home() {
 
       <HeroPro t={t} lang={lang} />
 
-      {/* Noël : compte à rebours + quiz cadeau (disparaît seule après le 5 décembre) */}
-      <XmasBand lang={lang} />
+      {/* Vacances de fin d'année : 11 déc. → 6 janv. (disparaît toute seule ensuite, voir lib/holidays.ts) */}
+      <HolidayBand lang={lang} />
 
       <CategoryGrid lang={lang} more />
       <TokyoBand t={t} lang={lang} steps />

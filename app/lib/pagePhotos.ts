@@ -22,6 +22,8 @@ export const PAGE_PHOTOS = {
   events: "/photos/matsuri-night.jpg",
   faq: "/photos/tokyo-tower-dusk.jpg",
   ig: "/photos/gachapon-row.jpg",
+  holidays: "/photos/lantern-alley.jpg",
+  review2026: "/photos/tokyo-tower-dusk.jpg",
 } as const;
 
 export type PagePhotoKey = keyof typeof PAGE_PHOTOS;

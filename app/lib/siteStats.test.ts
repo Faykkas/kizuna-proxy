@@ -12,7 +12,9 @@ test("chiffres : orthographes d'un même pays regroupées, Japon exclu", () => {
   assert.equal(normalizeCountry("England"), "GB");
   assert.equal(normalizeCountry("Portugese"), "PT");
   assert.equal(normalizeCountry(""), null);
-  assert.equal(normalizeCountry("Finland"), "finland");
+  assert.equal(normalizeCountry("Finland"), "FI");
+  assert.equal(normalizeCountry("Canada"), "CA");
+  assert.equal(normalizeCountry("Atlantis"), "atlantis"); // inconnu : gardé tel quel (compté à part)
 });
 
 test("chiffres : livrées hors « commission package », pays distincts hors Japon", () => {

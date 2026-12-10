@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 // Thème de Noël du site public : neige en profondeur (canvas, 3 plans + vent léger), boules de Noël qui se balancent dans
 // les marges, lueurs chaudes, bonnet de Père Noël sur la mascotte (voir v3.css). Tout s'allume avec l'attribut data-xmas
 // sur <html> et s'éteint tout seul le 8 janvier 2027. Pour le couper plus tôt : mettre CHRISTMAS_ON à false.
-const CHRISTMAS_ON = true;
+const CHRISTMAS_ON = false; // coupé le 10/12/2026 : Kizuna part en vacances (voir lib/holidays.ts)
 const CHRISTMAS_END = new Date(2027, 0, 8).getTime();
 
 // [classe, longueur du fil, taille, couleurs claire / moyenne / foncée, durée, décalage]

@@ -19,6 +19,14 @@ const ALIASES: Record<string, string> = {
   korea: "KR", "south korea": "KR", "corée": "KR",
   "hong kong": "HK", taiwan: "TW", japan: "JP", japon: "JP", "日本": "JP",
   "united arab emirates": "AE", uae: "AE", netherlands: "NL", holland: "NL",
+  canada: "CA", australia: "AU", australie: "AU", malaysia: "MY", malaisie: "MY", mexico: "MX", "méxico": "MX", mexique: "MX",
+  poland: "PL", pologne: "PL", greece: "GR", "grèce": "GR", switzerland: "CH", suisse: "CH", indonesia: "ID", "indonésie": "ID",
+  vietnam: "VN", "viet nam": "VN", thailand: "TH", "thaïlande": "TH", finland: "FI", finlande: "FI", austria: "AT", autriche: "AT",
+  israel: "IL", "israël": "IL", belgium: "BE", belgique: "BE", sweden: "SE", "suède": "SE", norway: "NO", "norvège": "NO",
+  denmark: "DK", danemark: "DK", ireland: "IE", irlande: "IE", philippines: "PH", "new zealand": "NZ", china: "CN", chine: "CN",
+  india: "IN", inde: "IN", chile: "CL", chili: "CL", argentina: "AR", argentine: "AR", colombia: "CO", colombie: "CO",
+  peru: "PE", "pérou": "PE", "czech republic": "CZ", czechia: "CZ", hungary: "HU", romania: "RO", turkey: "TR", "türkiye": "TR",
+  "saudi arabia": "SA", qatar: "QA", "puerto rico": "PR",
 };
 
 /** Code pays normalisé, ou le nom nettoyé si inconnu (compté tel quel). Vide → null. */

@@ -7,9 +7,10 @@ import AnnounceBar from "../components/AnnounceBar";
 import RequestSection from "../components/sections/RequestSection";
 import { BackToTop, useScrollReveal } from "../components/ui";
 import { useLang, useAnnounce } from "../components/useSiteState";
+import { HolidayNotice } from "../holidays/HolidayParts";
 
 export default function RequestClient() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const announce = useAnnounce();
   useScrollReveal();
 
@@ -18,6 +19,7 @@ export default function RequestClient() {
       <AnnounceBar announce={announce} />
       <SiteNav />
       <main>
+        <HolidayNotice lang={lang} />
         <RequestSection t={t} asPage />
       </main>
       <SiteFooter t={t} />

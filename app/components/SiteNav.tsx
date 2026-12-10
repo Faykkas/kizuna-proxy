@@ -13,6 +13,7 @@ import { homeCopy } from "./sections/homeCopy";
 import LinkPreviewCard from "./LinkPreview";
 import { couponsCopy } from "../coupons/couponsCopy";
 import { xmasCopy } from "../christmas/xmasCopy";
+import { footerCopy } from "./navFooterCopy";
 import { XmasChip, useXmasOn } from "../christmas/XmasParts";
 import {
   IconShoppingBag, IconAuction, IconCards, IconStore, IconApparel,
@@ -40,8 +41,6 @@ const BLOG_ITEMS = [
   { href:"/blog/tokyo-anime-events-guide",          Icon:IconEvent,       label:"Tokyo Anime Events" },
   { href:"/blog/agf-ikebukuro-animate-girls-festival-2026", Icon:IconEvent, label:"AGF 2026 Ikebukuro" },
   { href:"/blog/resident-evil-30th-anniversary-exhibition-tokyo", Icon:IconEvent, label:"Resident Evil 30th" },
-  { href:"/blog/order-christmas-gifts-from-japan-2026", Icon:IconEvent, label:"Christmas Orders" },
-  { href:"/blog/starbucks-japan-christmas-2026-collection", Icon:IconShoppingBag, label:"Starbucks Christmas" },
   { href:"/blog/fukubukuro-japan-lucky-bags-2027-guide", Icon:IconGacha, label:"Fukubukuro 2027" },
   { href:"/blog/kpop-photocards-japan-guide",       Icon:IconMusicNote,   label:"K-pop Photocards" },
   { href:"/blog/japan-package-forwarding-guide",    Icon:IconTruck,       label:"Package Forwarding" },
@@ -87,6 +86,7 @@ export default function SiteNav() {
   const langRef = useRef(null);
   const c = homeCopy(lang);
   const xmasOn = useXmasOn();
+  const fc = footerCopy(lang);
 
   // Click-to-open instead of hover: reaching a specific item among 12
   // languages means crossing the gap between the button and the list, and
@@ -120,12 +120,22 @@ export default function SiteNav() {
       {/* ── Barre d'infos ── */}
       <div className="nav-util">
         <div className="nav-util-inner">
-          {xmasOn ? <XmasChip lang={lang} /> : <p className="nav-util-msg">
-            <span className="nav-util-dot" aria-hidden="true" />
-            {c.trust[0].t}
-            <span className="nav-util-sep" aria-hidden="true">·</span>
-            {c.trust[1].t}
-          </p>}
+          {xmasOn ? <XmasChip lang={lang} /> : (
+            <nav className="nav-util-links" aria-label={fc.help}>
+              <a href="/faq">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+                {fc.help}
+              </a>
+              <a href="/blog">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2z" /><path d="M22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z" /></svg>
+                {fc.allGuides}
+              </a>
+              <a href="mailto:kizunaproxy@gmail.com">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="m22 6-10 7L2 6" /></svg>
+                {fc.contact}
+              </a>
+            </nav>
+          )}
           <div className="nav-util-right">
             <div className="nu-lang" ref={langRef}>
               <button className="nu-lang-btn" aria-label="Language" aria-expanded={langOpen} onClick={() => setLangOpen(v => !v)}>
