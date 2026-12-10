@@ -1,7 +1,8 @@
 // @ts-nocheck
 "use client";
 
-// Rétrospective 2026 (12 langues : reviewCopy.ts). Chiffres réels reçus du serveur (lib/yearReview.ts).
+// Rétrospective 2026 (12 langues : reviewCopy.ts), sans aucun chiffre : le serveur n'envoie que le mois record,
+// l'ordre des catégories les plus demandées et les pays les plus livrés (lib/yearReview.ts).
 // Les noms de pays sont traduits dans le navigateur après le chargement (le serveur et le navigateur n'ont pas toujours
 // les mêmes traductions) ; avant, le code du pays s'affiche.
 
@@ -34,12 +35,10 @@ export default function ReviewClient({ review }) {
   }, [review, lang]);
 
   const monthName = (m) => (m ? `${c.months[Number(m.slice(5, 7)) - 1]} ${m.slice(0, 4)}` : "");
-  const maxMonth = review ? Math.max(...review.months.map((m) => m.count), 1) : 1;
   const steps = c.timeline.map((s) => ({
     ...s,
-    when: s.when === "{month}" ? monthName(review?.busiestMonth?.month) : s.when,
-    text: s.text.replace("{n}", String(review?.busiestMonth?.count ?? "")),
-  }));
+    when: s.when === "{month}" ? monthName(review?.busiestMonth) : s.when,
+  })).filter((s) => s.when);
 
   return (
     <>
@@ -58,27 +57,6 @@ export default function ReviewClient({ review }) {
 
         <section className="section-sm">
           <div className="wrap rv-wrap">
-            {review ? (
-              <ul className="rv-stats">
-                <li><strong>{review.orders}</strong><span>{c.stats.orders}</span></li>
-                <li><strong>{review.customers}</strong><span>{c.stats.customers}</span></li>
-                <li><strong>{review.returningCustomers}</strong><span>{c.stats.returning}</span></li>
-                <li><strong>{review.shipped}</strong><span>{c.stats.shipped}</span></li>
-                <li><strong>{review.countries}</strong><span>{c.stats.countries}</span></li>
-              </ul>
-            ) : null}
-
-            {review && review.months.length ? (
-              <div className="rv-months" aria-hidden="true">
-                {review.months.map((m) => (
-                  <div key={m.month} className={`rv-month${m.month === review.busiestMonth?.month ? " best" : ""}`}>
-                    <span className="rv-bar" style={{ height: `${Math.max(8, (m.count / maxMonth) * 100)}%` }}><em>{m.count}</em></span>
-                    <small>{c.monthsShort[Number(m.month.slice(5, 7)) - 1]}</small>
-                  </div>
-                ))}
-              </div>
-            ) : null}
-
             <h2 className="rv-h2">{c.timelineTitle}</h2>
             <ol className="rv-timeline">
               {steps.map((s) => (

@@ -1,5 +1,5 @@
-// Textes de la rétrospective 2026 (/year-in-review-2026), en 12 langues. Les chiffres viennent des vraies commandes
-// (lib/yearReview.ts) : {month} et {n} sont remplacés par le mois le plus chargé et son nombre de commandes.
+// Textes de la rétrospective 2026 (/year-in-review-2026), en 12 langues. Aucun chiffre n'est affiché (choix de Samuel) :
+// {month} est remplacé par le mois le plus chargé, calculé sur les vraies commandes (lib/yearReview.ts).
 
 type Step = { when: string; title: string; text: string };
 export type ReviewCopy = {
@@ -27,13 +27,13 @@ export type ReviewCopy = {
 export const REVIEW_COPY: Record<string, ReviewCopy> = {
   en: {
     crumb: "2026 in review", title: "Kizuna Proxy:", titleEm: "our 2026",
-    lead: "Our first year buying in Japan for you. Here is what we did together, in real numbers.",
+    lead: "Our first year buying in Japan for you. Here is what we did together.",
     stats: { orders: "orders", customers: "customers", returning: "came back for more", shipped: "parcels shipped", countries: "countries delivered" },
     timelineTitle: "The year, step by step",
     timeline: [
       { when: "March 2026", title: "The first orders", text: "Kizuna Proxy starts buying in Tokyo for customers around the world." },
       { when: "Spring & summer", title: "Word gets around", text: "Mercari finds, events and in-store reservations: more requests every month, often from people recommended by other customers." },
-      { when: "{month}", title: "Our busiest month", text: "{n} orders in a single month: the record of the year." },
+      { when: "{month}", title: "Our busiest month", text: "The record of the year. Thank you for all your orders!" },
       { when: "November 2026", title: "A brand-new website", text: "12 languages, a ready-to-ship shop, a total price calculator, shipping estimates, buying guides and coupons." },
       { when: "December 2026", title: "Our first winter break", text: "Kizuna rests from December 11 to January 6. Emails and online orders continue." },
     ],
@@ -48,13 +48,13 @@ export const REVIEW_COPY: Record<string, ReviewCopy> = {
   },
   fr: {
     crumb: "Rétrospective 2026", title: "Kizuna Proxy :", titleEm: "notre année 2026",
-    lead: "Notre première année à acheter au Japon pour vous. Voici ce que nous avons fait ensemble, en vrais chiffres.",
+    lead: "Notre première année à acheter au Japon pour vous. Voici ce que nous avons fait ensemble.",
     stats: { orders: "commandes", customers: "clients", returning: "sont revenus commander", shipped: "colis expédiés", countries: "pays livrés" },
     timelineTitle: "L'année, étape par étape",
     timeline: [
       { when: "Mars 2026", title: "Les premières commandes", text: "Kizuna Proxy commence à acheter à Tokyo pour des clients du monde entier." },
       { when: "Printemps et été", title: "Le bouche-à-oreille", text: "Trouvailles Mercari, événements et réservations en boutique : de plus en plus de demandes chaque mois, souvent de personnes recommandées par d'autres clients." },
-      { when: "{month}", title: "Notre mois le plus chargé", text: "{n} commandes en un seul mois : le record de l'année." },
+      { when: "{month}", title: "Notre mois le plus chargé", text: "Le record de l'année. Merci pour toutes vos commandes !" },
       { when: "Novembre 2026", title: "Un tout nouveau site", text: "12 langues, une boutique prête à expédier, un calculateur de prix total, des estimations de livraison, des guides d'achat et des coupons." },
       { when: "Décembre 2026", title: "Nos premières vacances d'hiver", text: "Kizuna se repose du 11 décembre au 6 janvier. Les emails et les commandes en ligne continuent." },
     ],
@@ -69,13 +69,13 @@ export const REVIEW_COPY: Record<string, ReviewCopy> = {
   },
   ja: {
     crumb: "2026年の振り返り", title: "Kizuna Proxy：", titleEm: "2026年の歩み",
-    lead: "日本での代行購入を始めて最初の1年。皆さまと一緒に歩んだ1年を、実際の数字で振り返ります。",
+    lead: "日本での代行購入を始めて最初の1年。皆さまと一緒に歩んだ1年を振り返ります。",
     stats: { orders: "件のご注文", customers: "人のお客様", returning: "人がリピート", shipped: "個の荷物を発送", countries: "か国にお届け" },
     timelineTitle: "1年のあゆみ",
     timeline: [
       { when: "2026年3月", title: "最初のご注文", text: "Kizuna Proxyが東京から世界中のお客様のための代行購入を始めました。" },
       { when: "春〜夏", title: "口コミで広がる", text: "メルカリの掘り出し物、イベント、店舗での予約購入。お客様のご紹介もあり、ご依頼は毎月増えていきました。" },
-      { when: "{month}", title: "いちばん忙しかった月", text: "1か月で{n}件のご注文。今年の最高記録です。" },
+      { when: "{month}", title: "いちばん忙しかった月", text: "今年の最高記録です。たくさんのご注文、ありがとうございました！" },
       { when: "2026年11月", title: "新しいウェブサイト", text: "12か国語対応、すぐに発送できるショップ、合計金額の計算ツール、送料の目安、購入ガイド、クーポン。" },
       { when: "2026年12月", title: "はじめての冬休み", text: "12月11日〜1月6日までお休みをいただきます。メールとオンライン注文は継続します。" },
     ],
@@ -90,13 +90,13 @@ export const REVIEW_COPY: Record<string, ReviewCopy> = {
   },
   es: {
     crumb: "2026 en resumen", title: "Kizuna Proxy:", titleEm: "nuestro 2026",
-    lead: "Nuestro primer año comprando en Japón para ti. Esto es lo que hicimos juntos, con números reales.",
+    lead: "Nuestro primer año comprando en Japón para ti. Esto es lo que hicimos juntos.",
     stats: { orders: "pedidos", customers: "clientes", returning: "volvieron a pedir", shipped: "paquetes enviados", countries: "países entregados" },
     timelineTitle: "El año, paso a paso",
     timeline: [
       { when: "Marzo 2026", title: "Los primeros pedidos", text: "Kizuna Proxy empieza a comprar en Tokio para clientes de todo el mundo." },
       { when: "Primavera y verano", title: "El boca a boca", text: "Hallazgos en Mercari, eventos y reservas en tienda: cada mes más solicitudes, a menudo de personas recomendadas por otros clientes." },
-      { when: "{month}", title: "Nuestro mes con más trabajo", text: "{n} pedidos en un solo mes: el récord del año." },
+      { when: "{month}", title: "Nuestro mes con más trabajo", text: "El récord del año. ¡Gracias por todos tus pedidos!" },
       { when: "Noviembre 2026", title: "Una web totalmente nueva", text: "12 idiomas, una tienda lista para enviar, un calculador de precio total, estimaciones de envío, guías de compra y cupones." },
       { when: "Diciembre 2026", title: "Nuestras primeras vacaciones de invierno", text: "Kizuna descansa del 11 de diciembre al 6 de enero. Los emails y los pedidos online continúan." },
     ],
@@ -111,13 +111,13 @@ export const REVIEW_COPY: Record<string, ReviewCopy> = {
   },
   it: {
     crumb: "Il nostro 2026", title: "Kizuna Proxy:", titleEm: "il nostro 2026",
-    lead: "Il nostro primo anno di acquisti in Giappone per te. Ecco cosa abbiamo fatto insieme, con numeri reali.",
+    lead: "Il nostro primo anno di acquisti in Giappone per te. Ecco cosa abbiamo fatto insieme.",
     stats: { orders: "ordini", customers: "clienti", returning: "sono tornati a ordinare", shipped: "pacchi spediti", countries: "paesi raggiunti" },
     timelineTitle: "L'anno, passo dopo passo",
     timeline: [
       { when: "Marzo 2026", title: "I primi ordini", text: "Kizuna Proxy inizia ad acquistare a Tokyo per clienti di tutto il mondo." },
       { when: "Primavera ed estate", title: "Il passaparola", text: "Trovate su Mercari, eventi e prenotazioni in negozio: ogni mese più richieste, spesso da persone consigliate da altri clienti." },
-      { when: "{month}", title: "Il nostro mese più intenso", text: "{n} ordini in un solo mese: il record dell'anno." },
+      { when: "{month}", title: "Il nostro mese più intenso", text: "Il record dell'anno. Grazie per tutti i vostri ordini!" },
       { when: "Novembre 2026", title: "Un sito tutto nuovo", text: "12 lingue, uno shop pronto per la spedizione, un calcolatore del prezzo totale, stime di spedizione, guide all'acquisto e coupon." },
       { when: "Dicembre 2026", title: "La nostra prima pausa invernale", text: "Kizuna si riposa dall'11 dicembre al 6 gennaio. Email e ordini online continuano." },
     ],
@@ -132,13 +132,13 @@ export const REVIEW_COPY: Record<string, ReviewCopy> = {
   },
   de: {
     crumb: "Unser Jahr 2026", title: "Kizuna Proxy:", titleEm: "unser 2026",
-    lead: "Unser erstes Jahr, in dem wir in Japan für dich einkaufen. Das haben wir gemeinsam geschafft, in echten Zahlen.",
+    lead: "Unser erstes Jahr, in dem wir in Japan für dich einkaufen. Das haben wir gemeinsam geschafft.",
     stats: { orders: "Bestellungen", customers: "Kunden", returning: "haben wieder bestellt", shipped: "Pakete verschickt", countries: "Länder beliefert" },
     timelineTitle: "Das Jahr, Schritt für Schritt",
     timeline: [
       { when: "März 2026", title: "Die ersten Bestellungen", text: "Kizuna Proxy beginnt, in Tokio für Kunden auf der ganzen Welt einzukaufen." },
       { when: "Frühling & Sommer", title: "Es spricht sich herum", text: "Mercari-Funde, Events und Ladenreservierungen: jeden Monat mehr Anfragen, oft von Leuten, die andere Kunden empfohlen haben." },
-      { when: "{month}", title: "Unser stärkster Monat", text: "{n} Bestellungen in einem einzigen Monat: der Rekord des Jahres." },
+      { when: "{month}", title: "Unser stärkster Monat", text: "Der Rekord des Jahres. Danke für all eure Bestellungen!" },
       { when: "November 2026", title: "Eine ganz neue Website", text: "12 Sprachen, ein Shop mit versandbereiten Artikeln, ein Gesamtpreisrechner, Versandschätzungen, Einkaufsratgeber und Gutscheine." },
       { when: "Dezember 2026", title: "Unsere erste Winterpause", text: "Kizuna ruht vom 11. Dezember bis 6. Januar. E-Mails und Online-Bestellungen laufen weiter." },
     ],
@@ -153,13 +153,13 @@ export const REVIEW_COPY: Record<string, ReviewCopy> = {
   },
   ko: {
     crumb: "2026년 돌아보기", title: "Kizuna Proxy:", titleEm: "우리의 2026년",
-    lead: "일본에서 구매대행을 시작한 첫해. 여러분과 함께한 한 해를 실제 숫자로 돌아봅니다.",
+    lead: "일본에서 구매대행을 시작한 첫해. 여러분과 함께한 한 해를 돌아봅니다.",
     stats: { orders: "건의 주문", customers: "명의 고객", returning: "명이 재주문", shipped: "개의 소포 발송", countries: "개국으로 배송" },
     timelineTitle: "한 해의 발자취",
     timeline: [
       { when: "2026년 3월", title: "첫 주문", text: "Kizuna Proxy가 도쿄에서 전 세계 고객을 위한 구매대행을 시작했습니다." },
       { when: "봄 · 여름", title: "입소문", text: "메루카리 득템, 이벤트, 매장 예약 구매. 다른 고객의 추천으로 매달 요청이 늘어났습니다." },
-      { when: "{month}", title: "가장 바빴던 달", text: "한 달에 {n}건의 주문. 올해 최고 기록입니다." },
+      { when: "{month}", title: "가장 바빴던 달", text: "올해 최고 기록입니다. 많은 주문 감사드립니다!" },
       { when: "2026년 11월", title: "완전히 새로운 웹사이트", text: "12개 언어, 바로 발송 가능한 샵, 총액 계산기, 배송비 예상, 구매 가이드, 쿠폰." },
       { when: "2026년 12월", title: "첫 겨울 휴가", text: "12월 11일부터 1월 6일까지 쉽니다. 이메일과 온라인 주문은 계속됩니다." },
     ],
@@ -174,13 +174,13 @@ export const REVIEW_COPY: Record<string, ReviewCopy> = {
   },
   zh: {
     crumb: "2026年回顾", title: "Kizuna Proxy：", titleEm: "我们的2026年",
-    lead: "我们在日本为你代购的第一年。用真实的数字，回顾我们一起走过的这一年。",
+    lead: "我们在日本为你代购的第一年。回顾我们一起走过的这一年。",
     stats: { orders: "笔订单", customers: "位顾客", returning: "位回头客", shipped: "个包裹已发出", countries: "个国家和地区" },
     timelineTitle: "这一年，一步一步",
     timeline: [
       { when: "2026年3月", title: "第一批订单", text: "Kizuna Proxy 开始在东京为世界各地的顾客代购。" },
       { when: "春天和夏天", title: "口碑相传", text: "Mercari 淘货、活动和实体店预约代购：在老顾客的推荐下，每个月的需求都在增加。" },
-      { when: "{month}", title: "最忙的一个月", text: "一个月 {n} 笔订单：全年最高纪录。" },
+      { when: "{month}", title: "最忙的一个月", text: "全年最高纪录。感谢大家的每一笔订单！" },
       { when: "2026年11月", title: "全新的网站", text: "12种语言、现货商店、总价计算器、运费估算、购物指南和优惠券。" },
       { when: "2026年12月", title: "第一个冬季假期", text: "Kizuna 于12月11日至1月6日休息。邮件和网上订单照常进行。" },
     ],
@@ -195,13 +195,13 @@ export const REVIEW_COPY: Record<string, ReviewCopy> = {
   },
   pt: {
     crumb: "Retrospectiva 2026", title: "Kizuna Proxy:", titleEm: "nosso 2026",
-    lead: "Nosso primeiro ano comprando no Japão para você. Veja o que fizemos juntos, em números reais.",
+    lead: "Nosso primeiro ano comprando no Japão para você. Veja o que fizemos juntos.",
     stats: { orders: "pedidos", customers: "clientes", returning: "voltaram a pedir", shipped: "pacotes enviados", countries: "países atendidos" },
     timelineTitle: "O ano, passo a passo",
     timeline: [
       { when: "Março 2026", title: "Os primeiros pedidos", text: "A Kizuna Proxy começa a comprar em Tóquio para clientes do mundo todo." },
       { when: "Primavera e verão", title: "O boca a boca", text: "Achados no Mercari, eventos e reservas em loja: mais pedidos a cada mês, muitas vezes de pessoas indicadas por outros clientes." },
-      { when: "{month}", title: "Nosso mês mais movimentado", text: "{n} pedidos em um único mês: o recorde do ano." },
+      { when: "{month}", title: "Nosso mês mais movimentado", text: "O recorde do ano. Obrigado por todos os seus pedidos!" },
       { when: "Novembro 2026", title: "Um site totalmente novo", text: "12 idiomas, uma loja pronta para envio, uma calculadora de preço total, estimativas de frete, guias de compra e cupons." },
       { when: "Dezembro 2026", title: "Nossas primeiras férias de inverno", text: "A Kizuna descansa de 11 de dezembro a 6 de janeiro. E-mails e pedidos online continuam." },
     ],
@@ -216,13 +216,13 @@ export const REVIEW_COPY: Record<string, ReviewCopy> = {
   },
   id: {
     crumb: "Kilas balik 2026", title: "Kizuna Proxy:", titleEm: "2026 kami",
-    lead: "Tahun pertama kami berbelanja di Jepang untuk Anda. Inilah yang kita lakukan bersama, dengan angka nyata.",
+    lead: "Tahun pertama kami berbelanja di Jepang untuk Anda. Inilah yang kita lakukan bersama.",
     stats: { orders: "pesanan", customers: "pelanggan", returning: "kembali memesan", shipped: "paket dikirim", countries: "negara tujuan" },
     timelineTitle: "Setahun, langkah demi langkah",
     timeline: [
       { when: "Maret 2026", title: "Pesanan pertama", text: "Kizuna Proxy mulai berbelanja di Tokyo untuk pelanggan di seluruh dunia." },
       { when: "Musim semi & panas", title: "Dari mulut ke mulut", text: "Temuan di Mercari, acara, dan reservasi di toko: permintaan bertambah setiap bulan, sering dari orang yang direkomendasikan pelanggan lain." },
-      { when: "{month}", title: "Bulan tersibuk kami", text: "{n} pesanan dalam satu bulan: rekor tahun ini." },
+      { when: "{month}", title: "Bulan tersibuk kami", text: "Rekor tahun ini. Terima kasih atas semua pesanan Anda!" },
       { when: "November 2026", title: "Situs web yang benar-benar baru", text: "12 bahasa, toko barang siap kirim, kalkulator harga total, perkiraan ongkir, panduan belanja, dan kupon." },
       { when: "Desember 2026", title: "Libur musim dingin pertama kami", text: "Kizuna libur dari 11 Desember sampai 6 Januari. Email dan pesanan online tetap jalan." },
     ],
@@ -237,13 +237,13 @@ export const REVIEW_COPY: Record<string, ReviewCopy> = {
   },
   vi: {
     crumb: "Nhìn lại năm 2026", title: "Kizuna Proxy:", titleEm: "năm 2026 của chúng tôi",
-    lead: "Năm đầu tiên chúng tôi mua hộ tại Nhật cho bạn. Đây là những gì chúng ta đã cùng nhau làm được, bằng con số thật.",
+    lead: "Năm đầu tiên chúng tôi mua hộ tại Nhật cho bạn. Đây là những gì chúng ta đã cùng nhau làm được.",
     stats: { orders: "đơn hàng", customers: "khách hàng", returning: "khách quay lại", shipped: "kiện hàng đã gửi", countries: "quốc gia nhận hàng" },
     timelineTitle: "Một năm, từng bước",
     timeline: [
       { when: "Tháng 3/2026", title: "Những đơn hàng đầu tiên", text: "Kizuna Proxy bắt đầu mua hộ tại Tokyo cho khách hàng khắp thế giới." },
       { when: "Mùa xuân & mùa hè", title: "Truyền miệng", text: "Săn hàng Mercari, sự kiện và đặt trước tại cửa hàng: mỗi tháng thêm nhiều yêu cầu, thường từ người được khách khác giới thiệu." },
-      { when: "{month}", title: "Tháng bận rộn nhất", text: "{n} đơn hàng trong một tháng: kỷ lục của năm." },
+      { when: "{month}", title: "Tháng bận rộn nhất", text: "Kỷ lục của năm. Cảm ơn bạn vì tất cả các đơn hàng!" },
       { when: "Tháng 11/2026", title: "Website hoàn toàn mới", text: "12 ngôn ngữ, cửa hàng hàng có sẵn, công cụ tính tổng giá, ước tính phí gửi, hướng dẫn mua hàng và mã giảm giá." },
       { when: "Tháng 12/2026", title: "Kỳ nghỉ đông đầu tiên", text: "Kizuna nghỉ từ 11/12 đến 6/1. Email và đơn online vẫn tiếp tục." },
     ],
@@ -258,13 +258,13 @@ export const REVIEW_COPY: Record<string, ReviewCopy> = {
   },
   nl: {
     crumb: "2026 in vogelvlucht", title: "Kizuna Proxy:", titleEm: "ons 2026",
-    lead: "Ons eerste jaar waarin we in Japan voor je kopen. Dit hebben we samen gedaan, in echte cijfers.",
+    lead: "Ons eerste jaar waarin we in Japan voor je kopen. Dit hebben we samen gedaan.",
     stats: { orders: "bestellingen", customers: "klanten", returning: "kwamen terug", shipped: "pakketten verzonden", countries: "landen beleverd" },
     timelineTitle: "Het jaar, stap voor stap",
     timeline: [
       { when: "Maart 2026", title: "De eerste bestellingen", text: "Kizuna Proxy begint in Tokio te kopen voor klanten over de hele wereld." },
       { when: "Lente & zomer", title: "Het spreekt zich rond", text: "Mercari-vondsten, events en winkelreserveringen: elke maand meer aanvragen, vaak van mensen die door andere klanten zijn aangeraden." },
-      { when: "{month}", title: "Onze drukste maand", text: "{n} bestellingen in één maand: het record van het jaar." },
+      { when: "{month}", title: "Onze drukste maand", text: "Het record van het jaar. Bedankt voor al jullie bestellingen!" },
       { when: "November 2026", title: "Een gloednieuwe website", text: "12 talen, een shop met direct leverbare artikelen, een totaalprijscalculator, verzendschattingen, koopgidsen en kortingscodes." },
       { when: "December 2026", title: "Onze eerste wintervakantie", text: "Kizuna rust van 11 december tot 6 januari. E-mails en online bestellingen gaan door." },
     ],

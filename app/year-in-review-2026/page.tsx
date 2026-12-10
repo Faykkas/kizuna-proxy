@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
 import { createClient } from "@supabase/supabase-js";
 import ReviewClient from "./ReviewClient";
-import { yearReview, type ReviewOrder, type YearReview } from "../lib/yearReview";
+import { yearReview, type ReviewOrder } from "../lib/yearReview";
+
+export type PublicReview = { busiestMonth: string | null; categories: string[]; topCountries: string[] };
 
 // Rétrospective 2026 : chiffres calculés côté serveur depuis les vraies commandes (clé serveur), rafraîchis toutes les heures.
-// Seuls des totaux sont envoyés à la page : jamais de nom, d'email ni de montant.
+// Aucun chiffre n'est envoyé à la page (ni affiché) : seulement le mois record, l'ordre des catégories et les pays.
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Kizuna Proxy 2026 in Review: Orders, Countries & Highlights",
-  description: "Our first year as a Tokyo personal shopper: orders, customers, parcels shipped worldwide, what you asked for most and where your parcels went.",
+  title: "Kizuna Proxy 2026 in Review: Our Year in Japan",
+  description: "Our first year as a Tokyo personal shopper: the highlights of 2026, what you asked us for most and where your parcels went.",
   alternates: { canonical: "https://kizunaproxy.com/year-in-review-2026" },
   openGraph: { images: ["https://kizunaproxy.com/og-image.png"], title: "Kizuna Proxy: our 2026", url: "https://kizunaproxy.com/year-in-review-2026" },
 };
 
-async function loadReview(): Promise<YearReview | null> {
+async function loadReview(): Promise<PublicReview | null> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) return null;
@@ -31,7 +33,8 @@ async function loadReview(): Promise<YearReview | null> {
     rows.push(...((data as ReviewOrder[]) || []));
     if (!data || data.length < 1000) break;
   }
-  return yearReview(rows, "2026");
+  const r = yearReview(rows, "2026");
+  return { busiestMonth: r.busiestMonth?.month ?? null, categories: r.categories, topCountries: r.topCountries };
 }
 
 export default async function YearInReviewPage() {

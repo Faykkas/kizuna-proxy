@@ -22,7 +22,7 @@ test("Rétrospective : 12 langues, même structure, aucun texte vide, 12 mois", 
     assert.equal(c.months.length, 12);
     assert.equal(c.monthsShort.length, 12);
     assert.equal(c.timeline[2].when, "{month}", `${lang} : l'étape du mois record doit utiliser {month}`);
-    assert.ok(c.timeline[2].text.includes("{n}"), `${lang} : {n} manquant`);
+    assert.ok(!/\d/.test(c.timeline[2].text) && !c.timeline[2].text.includes("{n}"), `${lang} : aucun chiffre ne doit être affiché`);
     assert.match(c.timeline[4].text, /11/, `${lang} : date des vacances`);
   }
 });
