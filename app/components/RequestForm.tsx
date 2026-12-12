@@ -3,10 +3,9 @@
 // app/components/RequestForm.tsx
 //
 // Formulaire « Demander un article » (12 langues : requestCopy.ts).
-// Règle de Kizuna, affichée en haut comme consigne (pas bloquante) : un lien vers le produit exact ou une photo, plus les
-// détails (édition, taille, couleur, quantité). Un nom seul ne suffit pas ; les demandes incomplètes ou irréalistes ne
-// reçoivent pas de réponse. Lien et photos restent facultatifs. Les photos sont réduites en JPEG dans le navigateur
-// (1280 px, sans données EXIF/GPS).
+// Formulaire simple : 3 champs obligatoires (ce que vous cherchez, email, pays). Lien, photos et le reste sont facultatifs,
+// dans « Plus de détails ». Une phrase sous le premier champ rappelle qu'un lien ou des photos aident à trouver l'article
+// exact. Les photos sont réduites en JPEG dans le navigateur (1280 px, sans données EXIF/GPS).
 
 import { useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
@@ -102,7 +101,9 @@ export default function RequestForm({ t }) {
     if (q && !shopImage && !shopPrice) {
       const isLink = /^https?:\/\//i.test(q);
       const link = (params.get("link") || "").trim().slice(0, 1000);
-      setForm(p => ({ ...p, message: p.message || (isLink ? "" : q), itemLink: p.itemLink || (/^https?:\/\//i.test(link) ? link : isLink ? q : "") }));
+      const prefLink = /^https?:\/\//i.test(link) ? link : isLink ? q : "";
+      setForm(p => ({ ...p, message: p.message || q, itemLink: p.itemLink || prefLink }));
+      if (prefLink) setShowMore(true);
       return;
     }
     if (!shopImage && !shopPrice) return;
@@ -111,6 +112,7 @@ export default function RequestForm({ t }) {
       message: p.message || `I'd like to order this item from the shop${shopName ? `: ${shopName}` : ""}${shopPrice ? ` — total ${shopPrice}` : ""}.`,
       itemLink: p.itemLink || shopImage || "",
     }));
+    if (shopImage) setShowMore(true);
   }, []);
 
   function update(k, v) {
@@ -213,49 +215,12 @@ export default function RequestForm({ t }) {
 
   return (
     <div className="req-form">
-      {/* La règle, avant tout le reste */}
-      <div className="req-rules">
-        <p className="req-rules-title">{c.rules.title}</p>
-        <ul>
-          {c.rules.need.map((n) => <li key={n} className="ok">{n}</li>)}
-          <li className="no">{c.rules.no}</li>
-        </ul>
-        <p className="req-rules-warn">{c.rules.warn}</p>
-      </div>
-
-      <div className="f-field">
-        <label htmlFor="req-link">{c.link.label}</label>
-        <input id="req-link" type="url" inputMode="url" placeholder={c.link.placeholder} value={form.itemLink} onChange={e => update("itemLink", e.target.value)} />
-        <span className="f-hint">{c.link.hint}</span>
-        {/* l'article collé : photo, titre, prix, pour vérifier tout de suite que c'est le bon */}
-        <LinkPreviewCard raw={form.itemLink || form.message} lang={lang} variant="form" showButton={false} />
-      </div>
-
-      <div className="f-field">
-        <span className="f-label">{c.photos.label}</span>
-        <div className="req-photos">
-          {photos.map((src, i) => (
-            <figure key={i} className="req-photo">
-              <img src={src} alt="" />
-              <button type="button" onClick={() => setPhotos(p => p.filter((_, j) => j !== i))} aria-label={c.photos.remove}>×</button>
-            </figure>
-          ))}
-          {photos.length < MAX_PHOTOS ? (
-            <label className="req-photo-add">
-              <input ref={fileRef} type="file" accept="image/*" multiple onChange={e => addPhotos(e.target.files)} />
-              <span aria-hidden="true">＋</span>
-              {c.photos.add}
-            </label>
-          ) : null}
-        </div>
-        <span className="f-hint">{c.photos.hint}</span>
-        {errors.photos && <span className="f-err">{errors.photos}</span>}
-      </div>
-
       <div className="f-field">
         <label htmlFor="req-what">{c.details.label}</label>
         <textarea id="req-what" rows={4} placeholder={c.details.placeholder} value={form.message} onChange={e => update("message", e.target.value)} />
+        <span className="f-hint">{c.details.hint}</span>
         {errors.message && <span className="f-err">{errors.message}</span>}
+        <LinkPreviewCard raw={form.itemLink || form.message} lang={lang} variant="form" showButton={false} />
       </div>
 
       <div className="f-row">
@@ -277,6 +242,33 @@ export default function RequestForm({ t }) {
 
       {showMore && (
         <div className="req-more">
+          <div className="f-field">
+            <label htmlFor="req-link">{c.link.label}</label>
+            <input id="req-link" type="url" inputMode="url" placeholder={c.link.placeholder} value={form.itemLink} onChange={e => update("itemLink", e.target.value)} />
+            <span className="f-hint">{c.link.hint}</span>
+          </div>
+
+          <div className="f-field">
+            <span className="f-label">{c.photos.label}</span>
+            <div className="req-photos">
+              {photos.map((src, i) => (
+                <figure key={i} className="req-photo">
+                  <img src={src} alt="" />
+                  <button type="button" onClick={() => setPhotos(p => p.filter((_, j) => j !== i))} aria-label={c.photos.remove}>×</button>
+                </figure>
+              ))}
+              {photos.length < MAX_PHOTOS ? (
+                <label className="req-photo-add">
+                  <input ref={fileRef} type="file" accept="image/*" multiple onChange={e => addPhotos(e.target.files)} />
+                  <span aria-hidden="true">＋</span>
+                  {c.photos.add}
+                </label>
+              ) : null}
+            </div>
+            <span className="f-hint">{c.photos.hint}</span>
+            {errors.photos && <span className="f-err">{errors.photos}</span>}
+          </div>
+
           <div className="f-row">
             <div className="f-field">
               <label htmlFor="req-name">{c.opt.name}</label>

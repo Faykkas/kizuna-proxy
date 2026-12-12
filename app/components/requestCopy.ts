@@ -1,12 +1,12 @@
 // Textes du formulaire « Demander un article » (/request et accueil), en 12 langues.
-// Règle de Kizuna (affichée comme consigne) : une demande doit permettre d'identifier l'article exact (un lien ou une photo, plus les détails).
-// Un nom seul ne suffit pas : les demandes incomplètes ou irréalistes ne reçoivent pas de réponse.
+// Formulaire simple : 3 champs (ce que vous cherchez, email, pays) ; lien, photos et le reste sont facultatifs, dans
+// « Plus de détails ». Une phrase sous le premier champ rappelle qu'un lien ou des photos aident, et que les demandes
+// incomplètes ou irréalistes ne reçoivent pas de réponse.
 
 export type RequestCopy = {
-  rules: { title: string; need: [string, string, string]; no: string; warn: string };
   link: { label: string; placeholder: string; hint: string };
   photos: { label: string; hint: string; add: string; remove: string };
-  details: { label: string; placeholder: string };
+  details: { label: string; placeholder: string; hint: string };
   email: { label: string; placeholder: string };
   country: { label: string; placeholder: string };
   more: { show: string; hide: string };
@@ -21,15 +21,9 @@ export type RequestCopy = {
 
 export const REQUEST_COPY: Record<string, RequestCopy> = {
   en: {
-    rules: {
-      title: "What we need to buy your item",
-      need: ["A link to the exact product (official store, Mercari, Yahoo, Rakuten…) or a clear photo or screenshot of it", "The exact details: edition, size, colour, quantity", "The country we ship to"],
-      no: "A name alone is not enough: we are not treasure hunters. You tell us exactly what to buy, we buy it for you.",
-      warn: "Incomplete or unrealistic requests will not receive a reply.",
-    },
     link: { label: "Link to the exact product", placeholder: "https://jp.mercari.com/item/…", hint: "Official store, Mercari, Yahoo! Auctions, Rakuten, Amazon Japan…" },
     photos: { label: "Photos of the product", hint: "Up to 3 photos or screenshots, if you don't have a link.", add: "Add photos", remove: "Remove" },
-    details: { label: "Details of your request", placeholder: "Edition, size, colour, quantity… e.g. “Pikachu plush, Pokémon Center Christmas 2026, size M, ×2”" },
+    details: { label: "What are you looking for?", placeholder: "Paste a link or describe the exact item: name, edition, size, colour, quantity…", hint: "A link or photos (in “More details”) help us find the exact item. Incomplete or unrealistic requests won't get a reply." },
     email: { label: "Your email", placeholder: "you@example.com" },
     country: { label: "Ship to", placeholder: "France, USA, Australia…" },
     more: { show: "+ More details (optional)", hide: "− Less" },
@@ -40,15 +34,9 @@ export const REQUEST_COPY: Record<string, RequestCopy> = {
     success: { title: "Request received", desc: "We'll reply within 24 hours with a quote. Check your inbox.", account: "See it in my account", create: "Create an account to track it", another: "Send another request", alt: "You can also reach us directly at {email} or by phone at {phone}." },
   },
   fr: {
-    rules: {
-      title: "Ce qu'il nous faut pour acheter votre article",
-      need: ["Un lien vers le produit exact (boutique officielle, Mercari, Yahoo, Rakuten…) ou une photo ou capture d'écran claire du produit", "Les détails précis : édition, taille, couleur, quantité", "Le pays de livraison"],
-      no: "Un nom seul ne suffit pas : nous ne sommes pas des chercheurs de trésor. Vous nous dites exactement quoi acheter, nous l'achetons pour vous.",
-      warn: "Les demandes incomplètes ou irréalistes ne recevront pas de réponse.",
-    },
     link: { label: "Lien vers le produit exact", placeholder: "https://jp.mercari.com/item/…", hint: "Boutique officielle, Mercari, Yahoo! Enchères, Rakuten, Amazon Japon…" },
     photos: { label: "Photos du produit", hint: "Jusqu'à 3 photos ou captures d'écran, si vous n'avez pas de lien.", add: "Ajouter des photos", remove: "Retirer" },
-    details: { label: "Détails de votre demande", placeholder: "Édition, taille, couleur, quantité… ex. « Peluche Pikachu, Pokémon Center Noël 2026, taille M, ×2 »" },
+    details: { label: "Que cherchez-vous ?", placeholder: "Collez un lien ou décrivez l'article exact : nom, édition, taille, couleur, quantité…", hint: "Un lien ou des photos (dans « Plus de détails ») nous aident à trouver l'article exact. Les demandes incomplètes ou irréalistes ne recevront pas de réponse." },
     email: { label: "Votre email", placeholder: "vous@exemple.com" },
     country: { label: "Livraison vers", placeholder: "France, Belgique, Canada…" },
     more: { show: "+ Plus de détails (facultatif)", hide: "− Moins" },
@@ -59,15 +47,9 @@ export const REQUEST_COPY: Record<string, RequestCopy> = {
     success: { title: "Demande reçue", desc: "Nous vous répondons sous 24 h avec un devis. Surveillez votre boîte mail.", account: "La voir dans mon compte", create: "Créer un compte pour la suivre", another: "Envoyer une autre demande", alt: "Vous pouvez aussi nous écrire à {email} ou nous appeler au {phone}." },
   },
   ja: {
-    rules: {
-      title: "代行購入に必要な情報",
-      need: ["商品そのもののリンク（公式ストア、メルカリ、ヤフオク、楽天など）、または商品がはっきり分かる写真・スクリーンショット", "正確な詳細：エディション、サイズ、色、数量", "お届け先の国"],
-      no: "商品名だけでは足りません。私たちは宝探しはしません。購入する商品を正確に教えていただければ、代わりに購入します。",
-      warn: "情報が不十分なご依頼や、現実的でないご依頼にはお返事いたしません。",
-    },
     link: { label: "商品のリンク", placeholder: "https://jp.mercari.com/item/…", hint: "公式ストア、メルカリ、ヤフオク、楽天、Amazonなど" },
     photos: { label: "商品の写真", hint: "リンクがない場合は、写真やスクリーンショットを3枚まで。", add: "写真を追加", remove: "削除" },
-    details: { label: "ご依頼の詳細", placeholder: "エディション、サイズ、色、数量など　例：「ピカチュウのぬいぐるみ、ポケモンセンター クリスマス2026、Mサイズ、2個」" },
+    details: { label: "お探しの商品は？", placeholder: "リンクを貼るか、商品を正確にご記入ください：商品名、エディション、サイズ、色、数量など", hint: "リンクや写真（「詳細を追加」から）があると、正確な商品を見つけやすくなります。情報が不十分なご依頼や、現実的でないご依頼にはお返事いたしません。" },
     email: { label: "メールアドレス", placeholder: "you@example.com" },
     country: { label: "お届け先の国", placeholder: "アメリカ、フランス、オーストラリアなど" },
     more: { show: "＋ 詳細を追加（任意）", hide: "− 閉じる" },
@@ -78,15 +60,9 @@ export const REQUEST_COPY: Record<string, RequestCopy> = {
     success: { title: "ご依頼を受け付けました", desc: "24時間以内にお見積もりをお送りします。メールをご確認ください。", account: "アカウントで確認する", create: "アカウントを作成して追跡する", another: "別の依頼を送る", alt: "{email} へのメール、または {phone} へのお電話でもご連絡いただけます。" },
   },
   es: {
-    rules: {
-      title: "Lo que necesitamos para comprar tu artículo",
-      need: ["Un enlace al producto exacto (tienda oficial, Mercari, Yahoo, Rakuten…) o una foto o captura clara del producto", "Los detalles exactos: edición, talla, color, cantidad", "El país de envío"],
-      no: "Un nombre no basta: no somos buscadores de tesoros. Tú nos dices exactamente qué comprar y nosotros lo compramos por ti.",
-      warn: "Las solicitudes incompletas o poco realistas no recibirán respuesta.",
-    },
     link: { label: "Enlace al producto exacto", placeholder: "https://jp.mercari.com/item/…", hint: "Tienda oficial, Mercari, Yahoo! Subastas, Rakuten, Amazon Japón…" },
     photos: { label: "Fotos del producto", hint: "Hasta 3 fotos o capturas, si no tienes enlace.", add: "Añadir fotos", remove: "Quitar" },
-    details: { label: "Detalles de tu solicitud", placeholder: "Edición, talla, color, cantidad… p. ej. «Peluche de Pikachu, Pokémon Center Navidad 2026, talla M, ×2»" },
+    details: { label: "¿Qué estás buscando?", placeholder: "Pega un enlace o describe el artículo exacto: nombre, edición, talla, color, cantidad…", hint: "Un enlace o fotos (en «Más detalles») nos ayudan a encontrar el artículo exacto. Las solicitudes incompletas o poco realistas no recibirán respuesta." },
     email: { label: "Tu email", placeholder: "tu@ejemplo.com" },
     country: { label: "Enviar a", placeholder: "España, México, EE. UU.…" },
     more: { show: "+ Más detalles (opcional)", hide: "− Menos" },
@@ -97,15 +73,9 @@ export const REQUEST_COPY: Record<string, RequestCopy> = {
     success: { title: "Solicitud recibida", desc: "Te responderemos en 24 horas con un presupuesto. Revisa tu correo.", account: "Verla en mi cuenta", create: "Crear una cuenta para seguirla", another: "Enviar otra solicitud", alt: "También puedes escribirnos a {email} o llamarnos al {phone}." },
   },
   it: {
-    rules: {
-      title: "Cosa ci serve per acquistare il tuo articolo",
-      need: ["Un link al prodotto esatto (negozio ufficiale, Mercari, Yahoo, Rakuten…) o una foto o uno screenshot chiaro del prodotto", "I dettagli esatti: edizione, taglia, colore, quantità", "Il paese di spedizione"],
-      no: "Un nome da solo non basta: non siamo cacciatori di tesori. Tu ci dici esattamente cosa comprare, noi lo compriamo per te.",
-      warn: "Le richieste incomplete o irrealistiche non riceveranno risposta.",
-    },
     link: { label: "Link al prodotto esatto", placeholder: "https://jp.mercari.com/item/…", hint: "Negozio ufficiale, Mercari, Yahoo! Aste, Rakuten, Amazon Giappone…" },
     photos: { label: "Foto del prodotto", hint: "Fino a 3 foto o screenshot, se non hai un link.", add: "Aggiungi foto", remove: "Rimuovi" },
-    details: { label: "Dettagli della richiesta", placeholder: "Edizione, taglia, colore, quantità… es. «Peluche Pikachu, Pokémon Center Natale 2026, taglia M, ×2»" },
+    details: { label: "Cosa stai cercando?", placeholder: "Incolla un link o descrivi l'articolo esatto: nome, edizione, taglia, colore, quantità…", hint: "Un link o delle foto (in «Altri dettagli») ci aiutano a trovare l'articolo esatto. Le richieste incomplete o irrealistiche non riceveranno risposta." },
     email: { label: "La tua email", placeholder: "tu@esempio.com" },
     country: { label: "Spedire in", placeholder: "Italia, Svizzera, USA…" },
     more: { show: "+ Altri dettagli (facoltativo)", hide: "− Meno" },
@@ -116,15 +86,9 @@ export const REQUEST_COPY: Record<string, RequestCopy> = {
     success: { title: "Richiesta ricevuta", desc: "Ti risponderemo entro 24 ore con un preventivo. Controlla la tua email.", account: "Vederla nel mio account", create: "Crea un account per seguirla", another: "Invia un'altra richiesta", alt: "Puoi anche scriverci a {email} o chiamarci al {phone}." },
   },
   de: {
-    rules: {
-      title: "Was wir brauchen, um deinen Artikel zu kaufen",
-      need: ["Einen Link zum genauen Produkt (offizieller Shop, Mercari, Yahoo, Rakuten…) oder ein klares Foto bzw. einen Screenshot davon", "Die genauen Details: Edition, Größe, Farbe, Menge", "Das Lieferland"],
-      no: "Ein Name allein reicht nicht: Wir sind keine Schatzsucher. Du sagst uns genau, was wir kaufen sollen, und wir kaufen es für dich.",
-      warn: "Unvollständige oder unrealistische Anfragen erhalten keine Antwort.",
-    },
     link: { label: "Link zum genauen Produkt", placeholder: "https://jp.mercari.com/item/…", hint: "Offizieller Shop, Mercari, Yahoo! Auktionen, Rakuten, Amazon Japan…" },
     photos: { label: "Fotos des Produkts", hint: "Bis zu 3 Fotos oder Screenshots, falls du keinen Link hast.", add: "Fotos hinzufügen", remove: "Entfernen" },
-    details: { label: "Details deiner Anfrage", placeholder: "Edition, Größe, Farbe, Menge… z. B. „Pikachu-Plüschtier, Pokémon Center Weihnachten 2026, Größe M, ×2“" },
+    details: { label: "Was suchst du?", placeholder: "Füge einen Link ein oder beschreibe den genauen Artikel: Name, Edition, Größe, Farbe, Menge…", hint: "Ein Link oder Fotos (unter „Weitere Details“) helfen uns, den genauen Artikel zu finden. Unvollständige oder unrealistische Anfragen erhalten keine Antwort." },
     email: { label: "Deine E-Mail", placeholder: "du@beispiel.de" },
     country: { label: "Lieferung nach", placeholder: "Deutschland, Österreich, Schweiz…" },
     more: { show: "+ Weitere Details (optional)", hide: "− Weniger" },
@@ -135,15 +99,9 @@ export const REQUEST_COPY: Record<string, RequestCopy> = {
     success: { title: "Anfrage erhalten", desc: "Wir antworten innerhalb von 24 Stunden mit einem Angebot. Schau in dein Postfach.", account: "In meinem Konto ansehen", create: "Konto erstellen, um sie zu verfolgen", another: "Weitere Anfrage senden", alt: "Du erreichst uns auch per E-Mail an {email} oder telefonisch unter {phone}." },
   },
   ko: {
-    rules: {
-      title: "구매대행에 필요한 정보",
-      need: ["정확한 상품 링크(공식 스토어, 메루카리, 야후, 라쿠텐 등) 또는 상품이 잘 보이는 사진이나 스크린샷", "정확한 정보: 에디션, 사이즈, 색상, 수량", "배송 국가"],
-      no: "상품 이름만으로는 부족합니다. 저희는 보물찾기를 하지 않습니다. 무엇을 살지 정확히 알려 주시면 대신 구매해 드립니다.",
-      warn: "정보가 부족하거나 비현실적인 요청에는 답변하지 않습니다.",
-    },
     link: { label: "정확한 상품 링크", placeholder: "https://jp.mercari.com/item/…", hint: "공식 스토어, 메루카리, 야후 옥션, 라쿠텐, 아마존 재팬 등" },
     photos: { label: "상품 사진", hint: "링크가 없다면 사진이나 스크린샷을 최대 3장까지.", add: "사진 추가", remove: "삭제" },
-    details: { label: "요청 상세 내용", placeholder: "에디션, 사이즈, 색상, 수량 등 예: \"피카츄 인형, 포켓몬센터 크리스마스 2026, M 사이즈, 2개\"" },
+    details: { label: "어떤 상품을 찾으세요?", placeholder: "링크를 붙여 넣거나 상품을 정확히 적어 주세요: 이름, 에디션, 사이즈, 색상, 수량…", hint: "링크나 사진(\"추가 정보\"에서)이 있으면 정확한 상품을 찾기 쉽습니다. 정보가 부족하거나 비현실적인 요청에는 답변하지 않습니다." },
     email: { label: "이메일", placeholder: "you@example.com" },
     country: { label: "배송 국가", placeholder: "한국, 미국, 호주…" },
     more: { show: "+ 추가 정보 (선택)", hide: "− 접기" },
@@ -154,15 +112,9 @@ export const REQUEST_COPY: Record<string, RequestCopy> = {
     success: { title: "요청이 접수되었습니다", desc: "24시간 이내에 견적을 보내 드립니다. 메일함을 확인해 주세요.", account: "내 계정에서 보기", create: "계정을 만들어 추적하기", another: "다른 요청 보내기", alt: "{email} 로 이메일을 보내시거나 {phone} 으로 전화하셔도 됩니다." },
   },
   zh: {
-    rules: {
-      title: "代购你的商品需要以下信息",
-      need: ["准确的商品链接（官方商店、Mercari、雅虎、乐天等），或清晰的商品照片、截图", "准确的细节：版本、尺码、颜色、数量", "收货国家"],
-      no: "只有商品名称是不够的：我们不是寻宝人。请准确告诉我们要买什么，我们替你购买。",
-      warn: "信息不完整或不切实际的需求，我们将不予回复。",
-    },
     link: { label: "准确的商品链接", placeholder: "https://jp.mercari.com/item/…", hint: "官方商店、Mercari、雅虎拍卖、乐天、日本亚马逊等" },
     photos: { label: "商品照片", hint: "如果没有链接，可上传最多3张照片或截图。", add: "添加照片", remove: "删除" },
-    details: { label: "需求详情", placeholder: "版本、尺码、颜色、数量……例如：“皮卡丘玩偶，宝可梦中心2026圣诞款，M码，2个”" },
+    details: { label: "你在找什么？", placeholder: "粘贴链接，或准确描述商品：名称、版本、尺码、颜色、数量……", hint: "链接或照片（在“更多信息”中添加）能帮我们找到准确的商品。信息不完整或不切实际的需求，我们将不予回复。" },
     email: { label: "你的邮箱", placeholder: "you@example.com" },
     country: { label: "寄往", placeholder: "美国、新加坡、澳大利亚……" },
     more: { show: "+ 更多信息（选填）", hide: "− 收起" },
@@ -173,15 +125,9 @@ export const REQUEST_COPY: Record<string, RequestCopy> = {
     success: { title: "需求已收到", desc: "我们会在24小时内回复报价，请留意邮箱。", account: "在我的账户中查看", create: "创建账户以跟踪", another: "提交另一个需求", alt: "你也可以发邮件到 {email} 或致电 {phone} 联系我们。" },
   },
   pt: {
-    rules: {
-      title: "O que precisamos para comprar o seu item",
-      need: ["Um link para o produto exato (loja oficial, Mercari, Yahoo, Rakuten…) ou uma foto ou captura de tela clara do produto", "Os detalhes exatos: edição, tamanho, cor, quantidade", "O país de entrega"],
-      no: "Só o nome não basta: não somos caçadores de tesouros. Você nos diz exatamente o que comprar, e nós compramos para você.",
-      warn: "Pedidos incompletos ou irreais não receberão resposta.",
-    },
     link: { label: "Link para o produto exato", placeholder: "https://jp.mercari.com/item/…", hint: "Loja oficial, Mercari, Yahoo! Leilões, Rakuten, Amazon Japão…" },
     photos: { label: "Fotos do produto", hint: "Até 3 fotos ou capturas de tela, se você não tiver um link.", add: "Adicionar fotos", remove: "Remover" },
-    details: { label: "Detalhes do seu pedido", placeholder: "Edição, tamanho, cor, quantidade… ex.: “Pelúcia do Pikachu, Pokémon Center Natal 2026, tamanho M, ×2”" },
+    details: { label: "O que você procura?", placeholder: "Cole um link ou descreva o item exato: nome, edição, tamanho, cor, quantidade…", hint: "Um link ou fotos (em “Mais detalhes”) nos ajudam a encontrar o item exato. Pedidos incompletos ou irreais não receberão resposta." },
     email: { label: "Seu e-mail", placeholder: "voce@exemplo.com" },
     country: { label: "Enviar para", placeholder: "Brasil, Portugal, EUA…" },
     more: { show: "+ Mais detalhes (opcional)", hide: "− Menos" },
@@ -192,15 +138,9 @@ export const REQUEST_COPY: Record<string, RequestCopy> = {
     success: { title: "Pedido recebido", desc: "Responderemos em até 24 horas com um orçamento. Confira seu e-mail.", account: "Ver na minha conta", create: "Criar uma conta para acompanhar", another: "Enviar outro pedido", alt: "Você também pode nos escrever em {email} ou ligar para {phone}." },
   },
   id: {
-    rules: {
-      title: "Yang kami perlukan untuk membelikan barang Anda",
-      need: ["Link ke produk yang tepat (toko resmi, Mercari, Yahoo, Rakuten…) atau foto atau tangkapan layar produk yang jelas", "Detail yang tepat: edisi, ukuran, warna, jumlah", "Negara tujuan pengiriman"],
-      no: "Nama saja tidak cukup: kami bukan pemburu harta karun. Anda beri tahu kami persis apa yang dibeli, kami membelikannya untuk Anda.",
-      warn: "Permintaan yang tidak lengkap atau tidak realistis tidak akan dibalas.",
-    },
     link: { label: "Link ke produk yang tepat", placeholder: "https://jp.mercari.com/item/…", hint: "Toko resmi, Mercari, Yahoo! Auctions, Rakuten, Amazon Jepang…" },
     photos: { label: "Foto produk", hint: "Hingga 3 foto atau tangkapan layar, jika Anda tidak punya link.", add: "Tambah foto", remove: "Hapus" },
-    details: { label: "Detail permintaan", placeholder: "Edisi, ukuran, warna, jumlah… mis. “Boneka Pikachu, Pokémon Center Natal 2026, ukuran M, ×2”" },
+    details: { label: "Apa yang Anda cari?", placeholder: "Tempel link atau jelaskan barang yang tepat: nama, edisi, ukuran, warna, jumlah…", hint: "Link atau foto (di “Detail lainnya”) membantu kami menemukan barang yang tepat. Permintaan yang tidak lengkap atau tidak realistis tidak akan dibalas." },
     email: { label: "Email Anda", placeholder: "anda@contoh.com" },
     country: { label: "Kirim ke", placeholder: "Indonesia, Singapura, Malaysia…" },
     more: { show: "+ Detail lainnya (opsional)", hide: "− Tutup" },
@@ -211,15 +151,9 @@ export const REQUEST_COPY: Record<string, RequestCopy> = {
     success: { title: "Permintaan diterima", desc: "Kami akan membalas dalam 24 jam dengan penawaran. Cek kotak masuk Anda.", account: "Lihat di akun saya", create: "Buat akun untuk melacaknya", another: "Kirim permintaan lain", alt: "Anda juga bisa menghubungi kami di {email} atau menelepon {phone}." },
   },
   vi: {
-    rules: {
-      title: "Những gì chúng tôi cần để mua hàng cho bạn",
-      need: ["Đường link đến đúng sản phẩm (cửa hàng chính hãng, Mercari, Yahoo, Rakuten…) hoặc ảnh, ảnh chụp màn hình rõ ràng của sản phẩm", "Thông tin chính xác: phiên bản, kích cỡ, màu sắc, số lượng", "Quốc gia nhận hàng"],
-      no: "Chỉ có tên sản phẩm là không đủ: chúng tôi không phải người đi săn kho báu. Bạn cho chúng tôi biết chính xác cần mua gì, chúng tôi mua hộ bạn.",
-      warn: "Các yêu cầu thiếu thông tin hoặc không thực tế sẽ không được trả lời.",
-    },
     link: { label: "Link đến đúng sản phẩm", placeholder: "https://jp.mercari.com/item/…", hint: "Cửa hàng chính hãng, Mercari, Yahoo! Auctions, Rakuten, Amazon Nhật…" },
     photos: { label: "Ảnh sản phẩm", hint: "Tối đa 3 ảnh hoặc ảnh chụp màn hình, nếu bạn không có link.", add: "Thêm ảnh", remove: "Xóa" },
-    details: { label: "Chi tiết yêu cầu", placeholder: "Phiên bản, kích cỡ, màu sắc, số lượng… ví dụ: “Gấu bông Pikachu, Pokémon Center Giáng sinh 2026, size M, ×2”" },
+    details: { label: "Bạn đang tìm gì?", placeholder: "Dán link hoặc mô tả chính xác món hàng: tên, phiên bản, kích cỡ, màu sắc, số lượng…", hint: "Link hoặc ảnh (trong “Thêm chi tiết”) giúp chúng tôi tìm đúng món hàng. Các yêu cầu thiếu thông tin hoặc không thực tế sẽ không được trả lời." },
     email: { label: "Email của bạn", placeholder: "ban@vidu.com" },
     country: { label: "Gửi đến", placeholder: "Việt Nam, Mỹ, Úc…" },
     more: { show: "+ Thêm chi tiết (không bắt buộc)", hide: "− Thu gọn" },
@@ -230,15 +164,9 @@ export const REQUEST_COPY: Record<string, RequestCopy> = {
     success: { title: "Đã nhận yêu cầu", desc: "Chúng tôi sẽ trả lời kèm báo giá trong 24 giờ. Hãy kiểm tra hộp thư.", account: "Xem trong tài khoản", create: "Tạo tài khoản để theo dõi", another: "Gửi yêu cầu khác", alt: "Bạn cũng có thể gửi email đến {email} hoặc gọi {phone}." },
   },
   nl: {
-    rules: {
-      title: "Wat we nodig hebben om je artikel te kopen",
-      need: ["Een link naar het exacte product (officiële winkel, Mercari, Yahoo, Rakuten…) of een duidelijke foto of screenshot ervan", "De exacte details: editie, maat, kleur, aantal", "Het land van levering"],
-      no: "Alleen een naam is niet genoeg: we zijn geen schatzoekers. Jij vertelt ons precies wat we moeten kopen, wij kopen het voor je.",
-      warn: "Onvolledige of onrealistische aanvragen krijgen geen antwoord.",
-    },
     link: { label: "Link naar het exacte product", placeholder: "https://jp.mercari.com/item/…", hint: "Officiële winkel, Mercari, Yahoo! Veilingen, Rakuten, Amazon Japan…" },
     photos: { label: "Foto's van het product", hint: "Tot 3 foto's of screenshots, als je geen link hebt.", add: "Foto's toevoegen", remove: "Verwijderen" },
-    details: { label: "Details van je aanvraag", placeholder: "Editie, maat, kleur, aantal… bijv. „Pikachu-knuffel, Pokémon Center Kerst 2026, maat M, ×2”" },
+    details: { label: "Wat zoek je?", placeholder: "Plak een link of beschrijf het exacte artikel: naam, editie, maat, kleur, aantal…", hint: "Een link of foto's (bij „Meer details”) helpen ons het exacte artikel te vinden. Onvolledige of onrealistische aanvragen krijgen geen antwoord." },
     email: { label: "Je e-mail", placeholder: "jij@voorbeeld.nl" },
     country: { label: "Verzenden naar", placeholder: "Nederland, België, Duitsland…" },
     more: { show: "+ Meer details (optioneel)", hide: "− Minder" },
